@@ -44,6 +44,9 @@ docs/threat-models/
 # Real vendor assessments, company TPRM policy and vendor lists: never publish (repo is public)
 docs/vendors/
 
+# Real AI audit material (prompts, logs, findings): never publish (repo is public)
+docs/ai-audits/
+
 # Local-only agents (not published)
 .github/agents/risk-analyst.agent.md
 .github/agents/detection-engineer.agent.md

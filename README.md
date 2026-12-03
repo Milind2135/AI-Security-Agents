@@ -1,6 +1,6 @@
 # AI Security Agents
 
-Seven specialist AI agents for core security-operations work — CVE research, exposure assessment, alert triage, cloud attack paths, threat modeling, threat intelligence and third-party (vendor) risk assessment — plus a manager agent that routes requests between them and merges their reports.
+Eight specialist AI agents for core security-operations work — CVE research, exposure assessment, alert triage, cloud attack paths, threat modeling, threat intelligence, third-party (vendor) risk and AI system audits — plus a manager agent that routes requests between them and merges their reports.
 
 Every agent is **analysis-only**, **vendor-neutral** and **evidence-first**: each conclusion cites its source, separates facts from inferences, and states its confidence. One instruction file per agent runs in both **Claude Code** and **GitHub Copilot** (VS Code).
 
@@ -19,6 +19,7 @@ Every agent is **analysis-only**, **vendor-neutral** and **evidence-first**: eac
 | **[threat-modeler](.github/agents/threat-modeler.agent.md)** | Builds an evidence-based threat model from code and design documents: a data-flow diagram reviewed by a human, STRIDE threats, validation of existing controls and prioritised risks. [How to use →](docs/guides/threat-modeler.md) | Repo paths, design docs, diagrams | Data-flow diagram, threat register, prioritised controls |
 | **[threat-intel-analyst](.github/agents/threat-intel-analyst.agent.md)** | Profiles a threat actor, campaign or indicator set from public sources: ATT&CK techniques, IOCs, attribution with competing hypotheses, published detection rules and STIX-style output. [How to use →](docs/guides/threat-intel-analyst.md) | An actor, campaign or indicator set | Intelligence brief + STIX-style JSON |
 | **[third-party-risk-analyst](.github/agents/third-party-risk-analyst.agent.md)** | Assesses a vendor across its whole life: tiers it by **inherent risk × criticality**, says which documents and questions to ask for, checks the vendor's answers against evidence (SOC 2, certificates, tests, screening, contract), finds gaps, and prepares a **decision pack** for a named approver; then reassessments, portfolio priorities and exit checks. Rule packs for EU, UK, US and India plus a baseline for non-financial companies; follows your company TPRM policy file. [How to use →](docs/guides/third-party-risk-analyst.md) | A business-owner intake form, then the vendor's questionnaire (Excel, converted) and documents | Plan (tier, scope, document list) → review rounds with follow-up questions → decision pack, plus Excel questionnaire and assessment workbook |
+| **[ai-security-auditor](.github/agents/ai-security-auditor.agent.md)** | Internal audit or readiness review of one AI system you **build** (own model, LLM app, RAG chatbot, agent) or **buy** (copilot, chat assistant, vendor AI) — security **and** responsible AI — using the **CERT-In AI Security Auditing Guidelines** and Indian rules: risk tier, audit programme, working papers, findings, management responses, maturity and a proposed opinion. Never attacks the live system. [How to use →](docs/guides/ai-security-auditor.md) | An AI system intake form and a folder of the system's documents, settings exports, logs and authorised test results | Plan (tier, scope, test steps, evidence list) → draft report → final report (8 parts) or readiness report, plus an Excel audit workbook |
 | **[team-manager](.github/agents/team-manager.agent.md)** | Routes a security request to the right agents or human teams in a safe order, then merges their reports into one summary where every conclusion names its source. [How to use →](docs/guides/team-manager.md) | A security request (and, later, the specialists' reports) | Routed plan, then one combined summary |
 
 ### How they fit together
@@ -35,9 +36,11 @@ flowchart LR
     TM --> THM[threat-modeler<br/>design review]
     TM --> TI[threat-intel-analyst<br/>actor / campaign]
     TM --> TPR[third-party-risk-analyst<br/>vendor risk]
+    TM --> AIA[ai-security-auditor<br/>AI audit]
+    AIA -. AI vendors .-> TPR
     TI -. vendor breach news .-> TPR
     TI -. related CVEs .-> VT
-    VH & SOC & CSA & THM & TI & TPR -- reports --> TM
+    VH & SOC & CSA & THM & TI & TPR & AIA -- reports --> TM
     TM --> S([One evidence-traced summary])
 ```
 
@@ -119,6 +122,7 @@ Nothing needs to be installed for the agents themselves: you only need one of th
 | cloud-security-analyst | **Posture:** IaC (Terraform, CloudFormation, Bicep/ARM, Kubernetes, Helm), CSPM or scanner exports (CSV/JSON), IAM policy JSON. **Triage:** cloud alert JSON plus audit events (CloudTrail, Azure Activity, GCP Audit Logs) | Optional | Public references; analysis uses the supplied files |
 | threat-modeler | A folder of system material: design documents (PDF, Markdown, text), diagrams (PNG, JPG), source code, IaC, API specs (OpenAPI/YAML/JSON), pipeline files; optional filled intake form (Markdown) | Optional | Framework references; analysis uses the supplied code and documents |
 | third-party-risk-analyst | Business-owner intake or change form (Markdown), vendor documents (PDF, Markdown, text), vendor questionnaires converted from Excel with `tools/tprm/tprm.py convert`, screening results, contract draft; optional company policy file and vendor list (CSV) | Optional | Public regulator and standards pages only; never vendor documents or names (registry lookups only with `public_lookups: on`). Excel outputs need Python with `openpyxl` |
+| ai-security-auditor | AI system intake form (Markdown), the system's documents (PDF, Markdown, text), settings exports and test results (CSV/Excel converted with `tools/tprm/tprm.py convert`), management responses | Optional | Public regulator and standards pages only; never system material, prompts or logs; never calls the AI system. Excel needs Python with `openpyxl` |
 | team-manager | A request in plain words with file paths; optional agent reports or their JSON to combine | None | Reads only the request and the reports you give it |
 
 **File formats:** give files by **path** inside the project folder. Files attached in the chat box reach only the main session, not the agent. Text-based formats (JSON, CSV, YAML, Markdown, code, `.eml`), PDF and PNG/JPG images can be read directly. Save **Word (.docx)**, **Excel (.xlsx)**, **Visio** and **draw.io** files as PDF, CSV or PNG first. Use only synthetic data or data your organisation allows for the AI service you use.
@@ -139,6 +143,7 @@ Every example below uses **synthetic data that is already in this repository**. 
 | threat-modeler | `Use the threat-modeler subagent. system: tests/threat-modeler/fixtures/01-api-missing-ownership/ intake: skip checkpoint: skip` |
 | threat-intel-analyst | `Use the threat-intel-analyst subagent. subject: Log4Shell exploitation campaigns scope: campaign` |
 | third-party-risk-analyst | `Use the third-party-risk-analyst subagent. type: new vendor: PayFlow Example intake: tests/third-party-risk-analyst/fixtures/v1-payflow/intake-payments.md policy: tests/third-party-risk-analyst/fixtures/policy/policy.md as_of: 2026-11-25` |
+| ai-security-auditor | `Use the ai-security-auditor subagent. mode: audit system: tests/ai-security-auditor/fixtures/s1-helpbot intake: tests/ai-security-auditor/fixtures/s1-helpbot/intake.md auditor: Q. Example, Internal Audit Manager, independent as_of: 2026-12-03` |
 | team-manager | `Use the team-manager subagent. reports: tests/team-manager/fixtures/c1-soc-analyst.json tests/team-manager/fixtures/c1-threat-intel-analyst.json` |
 
 Expected results for each example are in [`tests/<agent>/`](tests). In Claude Code, add `Show me the complete report verbatim.` so the full report is shown rather than a summary.
@@ -156,6 +161,7 @@ Each agent has a short guide: what to give it, the exact prompts, what comes bac
 | threat-modeler | **[docs/guides/threat-modeler.md](docs/guides/threat-modeler.md)**: from the application team's documents to a full threat model (no installation needed), plus optional Excel, Word and PNG output |
 | threat-intel-analyst | [docs/guides/threat-intel-analyst.md](docs/guides/threat-intel-analyst.md): actor, campaign or indicators, then a cited brief |
 | third-party-risk-analyst | **[docs/guides/third-party-risk-analyst.md](docs/guides/third-party-risk-analyst.md)**: new vendor from intake to decision pack, existing-vendor reviews, vendor lists and exit, with Excel questionnaire and assessment workbook |
+| ai-security-auditor | **[docs/guides/ai-security-auditor.md](docs/guides/ai-security-auditor.md)**: audit, readiness review and follow-up of an AI system, with the CERT-In tiers and the Excel audit workbook |
 | team-manager | [docs/guides/team-manager.md](docs/guides/team-manager.md): plan which agents to use, run the steps, combine the reports |
 
 ### Getting help: `?` or `help`
@@ -262,22 +268,24 @@ Each agent has **golden tests** in [`tests/<agent>/`](tests) — scenarios, expe
 ## Repository layout
 
 ```text
-.github/agents/     The eight agent instruction files (single source of truth; Copilot loads these)
+.github/agents/     The nine agent instruction files (single source of truth; Copilot loads these)
 .claude/agents/     Claude Code entry points (read-only tools)
 .codex/agents/      OpenAI Codex entry points
 AGENTS.md           Shared rules every agent follows
 docs/               Agent template, per-agent changelogs, Copilot setup, step-by-step guides (docs/guides/), threat-modeler intake form
 templates/tprm/     Third-party risk forms: intake, change, policy template, vendor question bank
+templates/ai-audit/ AI audit forms: AI system intake, management responses, evidence guide, audit programme
 tests/              Golden tests, fixtures and baseline reports
 tools/              threat-modeler-export: turns a threat-model report into diagram, spreadsheet and JSON files
                     tprm: converts vendor Excel questionnaires and builds the vendor questionnaire, assessment workbook and register
+                    ai-audit: builds the AI audit workbook
 ```
 
 ## Limitations
 
 - These agents assist analysts; they do not replace them. A person should review every disposition, priority and recommendation before acting on it.
 - Output quality depends on the model, the tools available (page fetch, web search) and the evidence supplied.
-- Agents that read internal data (soc-analyst, vulnerability-hunt, cloud-security-analyst, third-party-risk-analyst) should only receive what your organisation's data policy allows for the AI service you use.
+- Agents that read internal data (soc-analyst, vulnerability-hunt, cloud-security-analyst, third-party-risk-analyst, ai-security-auditor) should only receive what your organisation's data policy allows for the AI service you use.
 
 ## License
 
