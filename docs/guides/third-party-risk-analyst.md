@@ -29,66 +29,86 @@ Agent instructions: [`.github/agents/third-party-risk-analyst.agent.md`](../../.
 Replace `<vendor>` with a short folder name, e.g. `payflow`.
 
 ### Step 1: The business owner fills the intake form
-Send them [`templates/tprm/intake-form.md`](../../templates/tprm/intake-form.md) (about 35 short questions: data, access, business impact, regulation, technology). `Don't know` is allowed — the agent treats it as **High** until someone confirms. Save their answers as `docs/vendors/<vendor>/intake-<engagement>.md`.
+Send them [`templates/tprm/intake-form.md`](../../templates/tprm/intake-form.md) (about 35 short questions: data, access, business impact, regulation, technology), or start the agent without a form and it prints the questions for you to copy:
+```text
+Use the third-party-risk-analyst subagent. type: new vendor: <vendor>
+```
+`Don't know` is allowed — the agent treats it as **High** until someone confirms. Save their answers as `docs/vendors/<vendor>/intake-<engagement>.md`.
 
 ### Step 2: Get the plan
 ```text
 Use the third-party-risk-analyst subagent. type: new vendor: <vendor> intake: docs/vendors/<vendor>/intake-<engagement>.md
 ```
-Add `regimes: EU-DORA, IN-RBI, IN-DPDP` if your policy file doesn't list them. The agent returns a **plan**: the tier and why, the two ratings (inherent risk and criticality), any regulatory flags, which questionnaire areas apply, **which documents to request first** and the screening checklist. Claude saves it as `docs/vendors/<vendor>/plan.md` and builds the **vendor questionnaire** `questionnaire-<vendor>-<date>.xlsx` in the same folder.
+Add `regimes: EU-DORA, IN-RBI, IN-DPDP` if your policy file doesn't list them. The agent returns a **plan**: the tier and why, the two ratings (inherent risk and criticality), any regulatory flags, which questionnaire areas apply, and in **section 6** two to-do lists — the **documents to request from the vendor** (each with the questions it answers) and the **website tests to run**. Claude saves it as `docs/vendors/<vendor>/plan.md`.
 
 ### Step 3: Confirm the tier (you)
 Read the tier and the reasons. If you agree:
 ```text
 tier: confirm — <your name>, <your role>
 ```
-If not: `tier: 2 — <reason> — <your name, role>` (a lower tier than proposed needs the TPRM lead). Claude keeps this for the next step; nothing else happens until the vendor replies.
+If not: `tier: 2 — <reason> — <your name, role>` (a lower tier than proposed needs the TPRM lead).
 
-### Step 3b (optional): Pre-fill from public website tests
-Before sending the questionnaire, you can check what is already visible from the internet — the vendor's **email security** (SPF, DKIM, DMARC, encrypted mail) and **website security** (HTTPS, certificate, security headers) — using free public test sites. You run them in your browser; the agent reads the saved results and pre-fills the matching questions.
+### Step 4: Run the website tests (you — required)
+These free public sites show what anyone on the internet can see about the vendor's **email security** (SPF, DKIM, DMARC, encrypted mail) and **website security** (HTTPS, certificate, security headers). You run them by hand in your browser — the agent never tests the vendor.
 
-**1. Run these sites for each vendor domain you have confirmed** (e.g. `payflow.example.com`):
+**Required** for every vendor domain used for the service or for email with you (your policy can make them optional for Tier 4). If the vendor has no such domain (e.g. on-site staff only), the plan says `Website tests: N/A` and you skip this step.
 
-| Site | What it checks | How to save |
+| Site | What it checks | Required? |
 |---|---|---|
-| **Internet.nl** — *Test your email* | SPF, DKIM, DMARC, STARTTLS, DANE, DNSSEC | Open the result → browser **Print → Save as PDF** |
-| **Internet.nl** — *Test your website* | HTTPS and redirect, HSTS, TLS, certificate, security headers, `security.txt`, DNSSEC | Print → Save as PDF |
-| **SSL Labs** — *SSL Server Test* (leave "Do not show the results on the boards" ticked) | TLS versions and grade, certificate details (who it was issued to), server version | Print → Save as PDF |
-| **MECSA** (European Commission) — optional second opinion for email | STARTTLS, certificates, SPF, DKIM, DMARC, DANE, DNSSEC | Print → Save as PDF |
-| **Mozilla HTTP Observatory** — optional (its scan history is public) | Web security headers with a grade | Print → Save as PDF |
-| **A blacklist checker** (e.g. MXToolbox blacklist check, MultiRBL) — optional | Whether the vendor's mail servers are on spam lists | Print → Save as PDF |
+| **Internet.nl** — *Test your email* | SPF, DKIM, DMARC, STARTTLS, DANE, DNSSEC | Yes |
+| **Internet.nl** — *Test your website* | HTTPS and redirect, HSTS, TLS, certificate, security headers, `security.txt`, DNSSEC | Yes |
+| **MECSA** (European Commission) | Email: STARTTLS, certificates, SPF, DKIM, DMARC, DANE, DNSSEC | Yes |
+| **SSL Labs** — *SSL Server Test* (leave "Do not show the results on the boards" ticked) | TLS versions and grade, certificate details (who it was issued to), server version | Yes |
+| Mozilla HTTP Observatory (its scan history is public) | Web security headers with a grade | Optional |
+| A blacklist checker (e.g. MXToolbox, MultiRBL) | Whether the vendor's mail servers are on spam lists | Optional |
 
-Make sure the saved page shows the **domain** and the **date** — the agent ignores reports without them. Use the sites normally, one domain at a time; don't use scripts or bulk tools (the sites' terms forbid automated use).
+**How to save each result** — any of these works:
+1. **Print → Save as PDF** (Ctrl+P, destination "Save as PDF"). Works on most sites.
+2. **Copy and paste the text** — best when a site has no download button: copy [`templates/tprm/website-report-template.md`](../../templates/tprm/website-report-template.md), fill in the four header lines (site, domain, date, your name), then on the results page press **Ctrl+A**, **Ctrl+C** and paste below the line. Expand collapsed sections first.
+3. **Full-page screenshot** — Edge: Ctrl+Shift+S → *Capture full page*; Chrome: F12 → Ctrl+Shift+P → *Capture full size screenshot*. (Copilot may not read images; prefer 1 or 2 there.)
 
-**2. Save the files** in `docs/vendors/<vendor>/evidence/external/` named `<site>-<domain>-<YYYY-MM-DD>.pdf`, e.g. `internetnl-email-payflow.example.com-2026-12-03.pdf`. If you have a security-ratings export (BitSight, SecurityScorecard, UpGuard…), put it there too.
+Save them in `docs/vendors/<vendor>/evidence/external/` as `<site>-<domain>-<YYYY-MM-DD>.<pdf|png|md>`, e.g. `internetnl-email-payflow.example.com-2026-12-03.md`. The **domain and date must be visible** — on the page, or in the template header (then recorded as "as stated by" you). If the pasted text shows a different domain than your header, the agent won't use it. Use the sites normally, one domain at a time; no scripts or bulk tools.
 
-**3. Ask Claude to pre-fill:**
-```text
-Pre-fill PayFlow: domains: payflow.example.com  external: docs/vendors/payflow-example/evidence/external/  [ratings: <export>]  [trust_center: <trust-centre URL> external_checks: on]
-```
-You get a pre-fill message and an Excel questionnaire with a **"Pre-filled by us — please confirm or correct"** column. The vendor confirms or corrects each pre-filled answer.
+Optional extras for the same folder: a security-ratings export (BitSight, SecurityScorecard, UpGuard…) and a saved copy of the vendor's trust-centre page.
 
 How the agent treats these results:
 - They count as evidence **only for the email and website questions**, are **point-in-time** (older than 90 days = out of date) and say nothing about internal controls.
-- A bad result is pre-filled as what was seen (e.g. "DMARC p=none observed"), never as "Yes".
 - Grades and scores (e.g. "A", "71%") are recorded but **never change the tier**.
-- If two sites disagree, the agent lists both and asks you or the vendor to resolve it.
+- If two sites disagree, it lists both and asks you or the vendor to resolve it.
 - If the certificate or a ratings export names another company, it flags it (`AT-#`) so you can confirm the site really belongs to the vendor.
-- Trust-centre badges stay the vendor's **claims** — the real reports go on the document request list. Confirm ISO certificates yourself in the certification body's public register.
+- Trust-centre badges stay the vendor's **claims** — the real reports go on the document request. Confirm ISO certificates yourself in the certification body's public register.
 
-### Step 4: Send to the vendor and run screening (you)
-- Send the **document request list** first (SOC 2 Type II report, ISO/IEC 27001:2022 certificate, pen-test summary …), then the Excel questionnaire.
-- Run screening (company registry, owners, sanctions, adverse media, financials) in your company's tools and save the results as a file.
-- The vendor usually takes 2–6 weeks. Put everything they send, plus the screening results and the contract draft, in `docs/vendors/<vendor>/evidence/`.
+### Step 5: Send the document request and run screening (you)
+- Email the vendor the **document request from plan section 6** (SOC 2 Type II report + bridge letter, ISO/IEC 27001:2022 certificate with Statement of Applicability, pen-test summary, key policies, subcontractor list, BC/DR test, financials, insurance… — the list depends on the tier). Put what arrives in `docs/vendors/<vendor>/evidence/`.
+- Don't ask the vendor for contract clauses (take them from your contract draft), screening results (your own tools) or website results (Step 4). For sensitive items (risk registers, detailed diagrams, full pen-test reports) ask for summaries, or view them on a screen-share and save your notes as `viewed by <name>, <date> — not received`.
+- Run screening (company registry, owners, sanctions, adverse media, financials) in your company's tools and save the results in the evidence folder.
 
-### Step 5: Review (Claude Code chat — new chat is fine)
+### Step 6: Pre-fill the questionnaire
+When the documents and test results are saved:
 ```text
-Continue the third-party-risk-analyst assessment for <vendor>: tier: confirm — <your name, role>. Evidence is in docs/vendors/<vendor>/evidence/
+prefill — domains: payflow.example.com
 ```
-Claude converts the vendor's Excel questionnaire to text (macros are never run), then runs the agent. You get **review round 1**:
+Claude runs the agent and builds `questionnaire-<vendor>-<date>-prefilled.xlsx`. How the agent pre-fills:
+- every pre-filled answer shows its **source** (e.g. "SOC 2 report, CC6.1" or "Internet.nl email test, 2026-12-03") and, in the agent's message, its **strength** (independent report = Verified; vendor policy = Documented; website test = Observed externally);
+- a policy pre-fills what the policy *requires*, never that it is done; a failed test is pre-filled as what was seen (e.g. "DMARC p=none observed"), never "Yes";
+- anything the documents don't clearly answer is **left blank for the vendor**; it never pre-fills "No" or "N/A" to skip an area;
+- early problems are listed (e.g. a subcontractor on the vendor's list that the SOC report doesn't mention);
+- the Evidence tab shows which documents arrived and which are still needed.
+
+(No documents yet? It pre-fills from the website tests only and says so.)
+
+### Step 7: Send the questionnaire (you)
+Send the pre-filled Excel and the list of documents still missing. The vendor picks **Confirm** or **Correct** for each pre-filled answer, answers the blank questions, and an officer signs the **Declaration** tab (also available as [`templates/tprm/vendor-declaration.md`](../../templates/tprm/vendor-declaration.md)). Usually 2–6 weeks. Put the returned file and any new documents in `docs/vendors/<vendor>/evidence/` and say `continue`.
+
+### Step 8: Review (Claude Code chat — new chat is fine)
+```text
+Continue the third-party-risk-analyst assessment for <vendor>.
+```
+Claude converts the returned Excel to text (macros are never run) and runs the agent with the plan, the tier, the pre-fill and the evidence. You get **review round 1**:
+- the vendor's corrections, contradictions and unconfirmed answers first — a vendor "Confirm" never makes evidence stronger, and a correction that conflicts with a document or test is **Contradicted** until explained;
 - every document checked (in date? right edition? covers the service?), SOC 2 exceptions and the controls you must run yourself;
-- every answer marked **Verified · Verified with exception · Documented · Claimed · Contradicted · Expired · Missing · N/A**;
-- findings so far, **follow-up questions for the vendor**, and **questions for your teams** (Privacy, Legal, Compliance, Resilience, screening).
+- every answer marked **Verified · Verified with exception · Observed externally · Documented · Claimed · Contradicted · Expired · Missing · N/A**;
+- findings so far, **follow-up questions for the vendor** (including an unsigned declaration), and **questions for your teams** (Privacy, Legal, Compliance, Resilience, screening).
 
 Send the follow-up questions; when the answers come back, put them in the evidence folder and say:
 ```text
@@ -96,12 +116,12 @@ next: continue
 ```
 (or `next: finalise — <reason>` to stop asking). There are at most 3 rounds.
 
-### Step 6: The decision pack
+### Step 9: The decision pack
 After `finalise` (or round 3), Claude saves `result-<date>.md` and builds the **assessment workbook** `assessment-<vendor>-<date>.xlsx`: summary, tier, scoping, evidence, one tab per area with assessor and **QA** columns, findings, actions, conditions, specialist inputs, contract check, fourth parties and decision log. A **second reviewer** checks it (QA) — the agent never does.
 
 The report lists the decision options **without recommending one**.
 
-### Step 7: Record the decision
+### Step 10: Record the decision
 The named approver decides (your policy says who). Then:
 ```text
 decision: approve with conditions — <name>, <role>, <YYYY-MM-DD>, CON-1, CON-2
@@ -115,7 +135,7 @@ The business owner fills the **change form** ([`templates/tprm/change-form.md`](
 ```text
 Use the third-party-risk-analyst subagent. type: review vendor: <vendor> previous: docs/vendors/<vendor>/decision-<date>.md change: docs/vendors/<vendor>/change-<date>.md evidence: docs/vendors/<vendor>/evidence/
 ```
-The agent reads the **last tier from the saved record** (not from memory), recalculates it, and shows `Previous: Tier 3 → Proposed: Tier 2 — because …`. Higher tiers apply at once; lower tiers need the TPRM lead. It refreshes only expired or affected evidence and shows old findings as **Fixed · Still open · Overdue**. Then Steps 3–7 as above.
+The agent reads the **last tier from the saved record** (not from memory), recalculates it, and shows `Previous: Tier 3 → Proposed: Tier 2 — because …`. Higher tiers apply at once; lower tiers need the TPRM lead. It refreshes only expired or affected evidence and shows old findings as **Fixed · Still open · Overdue**. Then Steps 3–10 as above (only for the areas that changed).
 
 **Quarterly checks (Tier 1):** run the same test sites again, save the new PDFs next to the old ones, and include the folder as `external:` in the review — the agent lists what **got worse** (e.g. DMARC weakened, certificate expiring within 30 days, a mail server newly blacklisted).
 
@@ -152,7 +172,7 @@ Unknown answers count as **High**. Spend never sets the tier. Your policy file c
 ## In GitHub Copilot
 Pick **third-party-risk-analyst** in the Copilot Chat agent dropdown and reply to its pauses in the same chat (not yet tested). Copilot does not save files or run tools for you, so:
 - convert Excel questionnaires first: `python tools/tprm/tprm.py convert docs/vendors/<vendor>/evidence/<file>.xlsx`;
-- save each message yourself (plan, result) and build Excel files with `python tools/tprm/tprm.py questionnaire <saved plan.md>` or `workbook <saved result.md>`.
+- save each message yourself (plan, prefill, result) and build Excel files with `python tools/tprm/tprm.py questionnaire <saved plan.md> --prefill <saved prefill.md>` or `workbook <saved result.md>`.
 
 ## Quick reference
 | Input | Purpose |
@@ -160,7 +180,7 @@ Pick **third-party-risk-analyst** in the Copilot Chat agent dropdown and reply t
 | `type:` | `new` · `review` · `trigger` · `portfolio` · `exit` (send nothing to get the menu) |
 | `vendor:` | Vendor folder name under `docs/vendors/` |
 | `intake:` / `change:` | Business-owner forms |
-| `evidence:` | Folder with the vendor's documents, converted questionnaire, screening results, contract draft |
+| `evidence:` | Folder with the vendor's documents, the returned questionnaire (converted), screening results, contract draft |
 | `tier:` | `confirm — <name, role>` or `<1-4> — <reason> — <name, role>` |
 | `next:` | `continue` or `finalise — <reason>` after a review round |
 | `decision:` | The approver's decision, recorded exactly |
@@ -171,7 +191,8 @@ Pick **third-party-risk-analyst** in the Copilot Chat agent dropdown and reply t
 | `public_lookups: on` | Allow a public company-registry lookup of the legal entity |
 | `domains:` | Vendor domains you confirmed (reports for other domains are ignored) |
 | `external:` / `ratings:` / `trust_center:` | Saved website test reports, your ratings export, the vendor's trust centre (a URL needs `external_checks: on`) |
-| `next: prefill` | Pre-fill the questionnaire before sending it |
+| `next: prefill` | Pre-fill the questionnaire from the vendor's documents and the website tests |
+| `prefill:` | The saved pre-fill (Claude passes it in the review step) |
 | `?` | Usage card |
 
 | If you see | Fix |
