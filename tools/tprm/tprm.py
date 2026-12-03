@@ -11,14 +11,11 @@ Commands
   workbook <saved result.md> [--bank <csv>] [--extra <csv>] [--out <file.xlsx>]
       Build the internal assessment workbook (summary, scoping, evidence, one tab per
       domain with assessor and QA columns, findings, actions, decision log ...).
-  outside-in --domain <d> [--domain <d2>] [--out-dir <folder>] [--previous <earlier result.md>] [--replay <json>]
-      Passive email and web security checks of domains the user confirmed (DNS lookups, a normal visit to the
-      home page, security.txt). No port scans, vulnerability tests, logins or crawling. One file per domain.
   register <saved portfolio.md | folder> [--out <file.xlsx>]
       Build a vendor register from a portfolio message, or from the latest saved
       record of every vendor folder under a folder (e.g. docs/vendors).
 
-Needs: Python 3.9+, openpyxl. Optional: xlrd (old .xls files), dnspython (outside-in DNS checks).
+Needs: Python 3.9+, openpyxl. Optional: xlrd (only for old .xls files).
 """
 import argparse
 import csv
@@ -322,44 +319,6 @@ def questionnaire(plan_path, bank, extra, out, prefill_path=None):
     print("Wrote %s (%d questions%s)" % (out, count, ", %d pre-filled" % len(pre) if pre else ""))
 
 
-# ---------------------------------------------------------------- outside-in
-def outside_in(domains, replay, previous, out_dir):
-    sys.path.insert(0, HERE)
-    import outside_in as oi
-    now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None, microsecond=0)
-    when = now.isoformat() + "Z"
-    for d in domains:
-        d = d.strip().lower().rstrip(".")
-        if not re.fullmatch(r"(?=.{1,253}$)([a-z0-9-]{1,63}\.)+[a-z]{2,63}", d):
-            die("not a valid domain name: %r" % d)
-        probe = oi.Replay(replay) if replay else oi.Live()
-        if not replay and not probe.dns_ok:
-            print("Note: dnspython is not installed - DNS checks will show 'Not measured' (python -m pip install dnspython)")
-        prev = None
-        if previous:
-            with open(previous, encoding="utf-8") as f:
-                for b in re.findall(r"```json\s*\n(.*?)```", f.read(), re.S):
-                    try:
-                        o = json.loads(b)
-                    except ValueError:
-                        continue
-                    if o.get("tool") == "tprm-outside-in" and o.get("domain") == d:
-                        prev = o
-            if prev is None:
-                print("Note: no earlier result for %s in %s - no comparison" % (d, previous))
-        results, attribution, count = oi.check(d, probe, now)
-        text, _ = oi.render(d, probe, results, attribution, count, when, prev)
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "outside-in-%s-%s.md" % (d, now.date().isoformat()))
-        n = 2
-        while os.path.exists(path):
-            path = os.path.join(out_dir, "outside-in-%s-%s-%d.md" % (d, now.date().isoformat(), n)); n += 1
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(text)
-        bad = [r for r in results if r["result"] in ("Fail", "Weak")]
-        print("Wrote %s (%d checks, %d weak or failed, %s requests)" % (path, len(results), len(bad), count))
-
-
 # ---------------------------------------------------------------- workbook
 def workbook(result_path, bank, extra, out):
     rec = load_record(result_path, ("result", "decision", "review", "exit"))
@@ -541,15 +500,8 @@ def main():
         s.add_argument("--bank", default=DEFAULT_BANK); s.add_argument("--extra", default=DEFAULT_EXTRA)
         if name == "questionnaire":
             s.add_argument("--prefill", help="saved prefill message (adds the 'Pre-filled by us' column)")
-    o = sub.add_parser("outside-in", help="passive email and web checks of confirmed vendor domains")
-    o.add_argument("--domain", action="append", required=True, help="a domain the user confirmed (repeatable)")
-    o.add_argument("--out-dir", default=".", help="folder for the dated result files (e.g. docs/vendors/<v>/evidence/external)")
-    o.add_argument("--previous", help="an earlier outside-in result file, to show what got worse")
-    o.add_argument("--replay", help="recorded answers (JSON) instead of the network - for tests")
     r = sub.add_parser("register"); r.add_argument("file"); r.add_argument("--out")
     a = p.parse_args()
-    if a.cmd == "outside-in":
-        return outside_in(a.domain, a.replay, a.previous, a.out_dir)
     if not os.path.exists(a.file):
         die("not found: " + a.file)
     if a.cmd == "convert":

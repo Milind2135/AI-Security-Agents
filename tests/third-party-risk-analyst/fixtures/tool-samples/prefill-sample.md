@@ -317,14 +317,11 @@ third-party-risk-analyst v1.1 | prefill
   "page_fetch": "WebFetch"
  },
  "external": {
-  "checks_enabled": true,
+  "checks_enabled": false,
   "domains_confirmed": [
    "payflow.example.com"
   ],
   "unconfirmed_domains": [],
-  "files": [
-   "external/outside-in-payflow.example.com-2026-11-20.md"
-  ],
   "ratings": [
    {
     "provider": "ratings export",
@@ -343,47 +340,69 @@ third-party-risk-analyst v1.1 | prefill
   "attribution": [
    {
     "id": "AT-1",
-    "issue": "www hosted on payflow.hosted-cms.example.net; certificate issued to Marketing Agency Example Ltd"
+    "issue": "certificate issued to Marketing Agency Example Ltd"
    }
   ],
   "worse_since_last": [
-   "E3 DMARC Pass \u2192 Weak",
-   "W6 version shown Pass \u2192 Weak"
+   "DMARC quarantine \u2192 none (Internet.nl email 2026-09-01 \u2192 2026-11-20)"
+  ],
+  "reports": [
+   {
+    "site": "Internet.nl email",
+    "domain": "payflow.example.com",
+    "date": "2026-11-20",
+    "usable": true,
+    "grade_info_only": "64%"
+   },
+   {
+    "site": "Internet.nl website",
+    "domain": "payflow.example.com",
+    "date": "2026-11-20",
+    "usable": true,
+    "grade_info_only": "71%"
+   },
+   {
+    "site": "SSL Labs",
+    "domain": "payflow.example.com",
+    "date": "2026-11-20",
+    "usable": true,
+    "grade_info_only": "A"
+   }
   ]
  },
  "prefill": [
   {
    "q": "NET-02",
    "answer": "Observed: DMARC is p=none (monitoring only), not enforced",
-   "source": "outside-in payflow.example.com",
+   "source": "Internet.nl test payflow.example.com",
    "date": "2026-11-20",
    "status": "Pre-filled \u2014 vendor to confirm"
   },
   {
    "q": "NET-02.1",
    "answer": "Observed: SPF present, ends with ~all",
-   "source": "outside-in payflow.example.com",
+   "source": "Internet.nl test payflow.example.com",
    "date": "2026-11-20",
    "status": "Pre-filled \u2014 vendor to confirm"
   },
   {
    "q": "NET-03",
    "answer": "Observed: HTTPS only, HTTP redirects, HSTS 1 year",
-   "source": "outside-in payflow.example.com",
+   "source": "Internet.nl test payflow.example.com",
    "date": "2026-11-20",
    "status": "Pre-filled \u2014 vendor to confirm"
   },
   {
    "q": "NET-03.2",
    "answer": "Observed: no Content-Security-Policy or Referrer-Policy header",
-   "source": "outside-in payflow.example.com",
+   "source": "Internet.nl test payflow.example.com",
    "date": "2026-11-20",
    "status": "Pre-filled \u2014 vendor to confirm"
   },
   {
    "q": "TVM-02",
    "answer": "Observed: no security.txt published",
-   "source": "outside-in payflow.example.com",
+   "source": "Internet.nl test payflow.example.com",
    "date": "2026-11-20",
    "status": "Pre-filled \u2014 vendor to confirm"
   },

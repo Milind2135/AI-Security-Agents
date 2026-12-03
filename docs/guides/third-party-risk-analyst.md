@@ -44,26 +44,37 @@ tier: confirm — <your name>, <your role>
 ```
 If not: `tier: 2 — <reason> — <your name, role>` (a lower tier than proposed needs the TPRM lead). Claude keeps this for the next step; nothing else happens until the vendor replies.
 
-### Step 3b (optional): Pre-fill from public information
-Before sending the questionnaire, you can let the agent fill in what is already visible from outside — like the security-rating services do, but only with **passive** checks:
+### Step 3b (optional): Pre-fill from public website tests
+Before sending the questionnaire, you can check what is already visible from the internet — the vendor's **email security** (SPF, DKIM, DMARC, encrypted mail) and **website security** (HTTPS, certificate, security headers) — using free public test sites. You run them in your browser; the agent reads the saved results and pre-fills the matching questions.
+
+**1. Run these sites for each vendor domain you have confirmed** (e.g. `payflow.example.com`):
+
+| Site | What it checks | How to save |
+|---|---|---|
+| **Internet.nl** — *Test your email* | SPF, DKIM, DMARC, STARTTLS, DANE, DNSSEC | Open the result → browser **Print → Save as PDF** |
+| **Internet.nl** — *Test your website* | HTTPS and redirect, HSTS, TLS, certificate, security headers, `security.txt`, DNSSEC | Print → Save as PDF |
+| **SSL Labs** — *SSL Server Test* (leave "Do not show the results on the boards" ticked) | TLS versions and grade, certificate details (who it was issued to), server version | Print → Save as PDF |
+| **MECSA** (European Commission) — optional second opinion for email | STARTTLS, certificates, SPF, DKIM, DMARC, DANE, DNSSEC | Print → Save as PDF |
+| **Mozilla HTTP Observatory** — optional (its scan history is public) | Web security headers with a grade | Print → Save as PDF |
+| **A blacklist checker** (e.g. MXToolbox blacklist check, MultiRBL) — optional | Whether the vendor's mail servers are on spam lists | Print → Save as PDF |
+
+Make sure the saved page shows the **domain** and the **date** — the agent ignores reports without them. Use the sites normally, one domain at a time; don't use scripts or bulk tools (the sites' terms forbid automated use).
+
+**2. Save the files** in `docs/vendors/<vendor>/evidence/external/` named `<site>-<domain>-<YYYY-MM-DD>.pdf`, e.g. `internetnl-email-payflow.example.com-2026-12-03.pdf`. If you have a security-ratings export (BitSight, SecurityScorecard, UpGuard…), put it there too.
+
+**3. Ask Claude to pre-fill:**
 ```text
-Pre-fill PayFlow: external_checks: on domains: <the vendor's domains you have confirmed, e.g. payflow.example.com> trust_center: <trust-centre URL, if they have one> ratings: <your BitSight / SecurityScorecard / UpGuard export, if you have one>
+Pre-fill PayFlow: domains: payflow.example.com  external: docs/vendors/payflow-example/evidence/external/  [ratings: <export>]  [trust_center: <trust-centre URL> external_checks: on]
 ```
-Claude then:
-1. runs the **passive check tool** on the domains you listed — email security (SPF, DMARC, MTA-STS, TLS reporting, DNSSEC, CAA) and website security (HTTPS, certificate, HSTS, security headers, software version shown, `security.txt`). About 13 requests per domain, one per second; results saved in `docs/vendors/<vendor>/evidence/external/`;
-2. runs the agent in **pre-fill** mode: it maps what was observed, your ratings export and the trust-centre listing to question IDs;
-3. rebuilds the Excel questionnaire with a **"Pre-filled by us — please confirm or correct"** column. The vendor confirms or corrects each pre-filled answer.
+You get a pre-fill message and an Excel questionnaire with a **"Pre-filled by us — please confirm or correct"** column. The vendor confirms or corrects each pre-filled answer.
 
-Rules that keep this safe and honest:
-- Only domains **you** list are checked; domains found in vendor documents are flagged for you to confirm.
-- **No port scans, vulnerability tests, logins, crawling or breach lookups of people's emails** — those need the vendor's written permission. If you need them, ask the vendor for their pen-test report.
-- What is observed from outside counts as evidence only for the email and web questions, is **point-in-time** (older than 90 days = out of date), and says nothing about internal controls.
-- A rating grade (e.g. "B") is recorded but **never changes the tier**; its individual findings become follow-up questions.
-- Trust-centre badges are the vendor's **claims** — the agent adds the real reports to the document request list. Confirm ISO certificates yourself in the certification body's public register.
-- If the website runs on a third-party platform or its certificate names another company, the agent flags it (`AT-#`) so you can confirm it really is the vendor's.
-- On a managed work laptop, check with your security team before running external checks from the corporate network. If the network blocks direct connections, TLS details show as "not measured" — the rest still works.
-
-You need `dnspython` once: `python -m pip install dnspython`.
+How the agent treats these results:
+- They count as evidence **only for the email and website questions**, are **point-in-time** (older than 90 days = out of date) and say nothing about internal controls.
+- A bad result is pre-filled as what was seen (e.g. "DMARC p=none observed"), never as "Yes".
+- Grades and scores (e.g. "A", "71%") are recorded but **never change the tier**.
+- If two sites disagree, the agent lists both and asks you or the vendor to resolve it.
+- If the certificate or a ratings export names another company, it flags it (`AT-#`) so you can confirm the site really belongs to the vendor.
+- Trust-centre badges stay the vendor's **claims** — the real reports go on the document request list. Confirm ISO certificates yourself in the certification body's public register.
 
 ### Step 4: Send to the vendor and run screening (you)
 - Send the **document request list** first (SOC 2 Type II report, ISO/IEC 27001:2022 certificate, pen-test summary …), then the Excel questionnaire.
@@ -106,7 +117,7 @@ Use the third-party-risk-analyst subagent. type: review vendor: <vendor> previou
 ```
 The agent reads the **last tier from the saved record** (not from memory), recalculates it, and shows `Previous: Tier 3 → Proposed: Tier 2 — because …`. Higher tiers apply at once; lower tiers need the TPRM lead. It refreshes only expired or affected evidence and shows old findings as **Fixed · Still open · Overdue**. Then Steps 3–7 as above.
 
-**Quarterly checks (Tier 1):** ask Claude to re-run the passive checks — `Re-check PayFlow's external security: external_checks: on domains: payflow.example.com` — and it compares with the last result and lists what **got worse** (e.g. DMARC weakened, certificate expiring within 30 days).
+**Quarterly checks (Tier 1):** run the same test sites again, save the new PDFs next to the old ones, and include the folder as `external:` in the review — the agent lists what **got worse** (e.g. DMARC weakened, certificate expiring within 30 days, a mail server newly blacklisted).
 
 ### Something happened (trigger)
 ```text
@@ -158,8 +169,8 @@ Pick **third-party-risk-analyst** in the Copilot Chat agent dropdown and reply t
 | `policy:` | Only to use a different policy file |
 | `as_of:` | Date for expiry and overdue checks |
 | `public_lookups: on` | Allow a public company-registry lookup of the legal entity |
-| `external_checks: on` + `domains:` | Allow passive email/web checks of the domains you confirm |
-| `external:` / `ratings:` / `trust_center:` | Outside-in results, your ratings export, the vendor's trust centre |
+| `domains:` | Vendor domains you confirmed (reports for other domains are ignored) |
+| `external:` / `ratings:` / `trust_center:` | Saved website test reports, your ratings export, the vendor's trust centre (a URL needs `external_checks: on`) |
 | `next: prefill` | Pre-fill the questionnaire before sending it |
 | `?` | Usage card |
 
