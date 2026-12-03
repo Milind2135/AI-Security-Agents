@@ -44,6 +44,27 @@ tier: confirm — <your name>, <your role>
 ```
 If not: `tier: 2 — <reason> — <your name, role>` (a lower tier than proposed needs the TPRM lead). Claude keeps this for the next step; nothing else happens until the vendor replies.
 
+### Step 3b (optional): Pre-fill from public information
+Before sending the questionnaire, you can let the agent fill in what is already visible from outside — like the security-rating services do, but only with **passive** checks:
+```text
+Pre-fill PayFlow: external_checks: on domains: <the vendor's domains you have confirmed, e.g. payflow.example.com> trust_center: <trust-centre URL, if they have one> ratings: <your BitSight / SecurityScorecard / UpGuard export, if you have one>
+```
+Claude then:
+1. runs the **passive check tool** on the domains you listed — email security (SPF, DMARC, MTA-STS, TLS reporting, DNSSEC, CAA) and website security (HTTPS, certificate, HSTS, security headers, software version shown, `security.txt`). About 13 requests per domain, one per second; results saved in `docs/vendors/<vendor>/evidence/external/`;
+2. runs the agent in **pre-fill** mode: it maps what was observed, your ratings export and the trust-centre listing to question IDs;
+3. rebuilds the Excel questionnaire with a **"Pre-filled by us — please confirm or correct"** column. The vendor confirms or corrects each pre-filled answer.
+
+Rules that keep this safe and honest:
+- Only domains **you** list are checked; domains found in vendor documents are flagged for you to confirm.
+- **No port scans, vulnerability tests, logins, crawling or breach lookups of people's emails** — those need the vendor's written permission. If you need them, ask the vendor for their pen-test report.
+- What is observed from outside counts as evidence only for the email and web questions, is **point-in-time** (older than 90 days = out of date), and says nothing about internal controls.
+- A rating grade (e.g. "B") is recorded but **never changes the tier**; its individual findings become follow-up questions.
+- Trust-centre badges are the vendor's **claims** — the agent adds the real reports to the document request list. Confirm ISO certificates yourself in the certification body's public register.
+- If the website runs on a third-party platform or its certificate names another company, the agent flags it (`AT-#`) so you can confirm it really is the vendor's.
+- On a managed work laptop, check with your security team before running external checks from the corporate network. If the network blocks direct connections, TLS details show as "not measured" — the rest still works.
+
+You need `dnspython` once: `python -m pip install dnspython`.
+
 ### Step 4: Send to the vendor and run screening (you)
 - Send the **document request list** first (SOC 2 Type II report, ISO/IEC 27001:2022 certificate, pen-test summary …), then the Excel questionnaire.
 - Run screening (company registry, owners, sanctions, adverse media, financials) in your company's tools and save the results as a file.
@@ -84,6 +105,8 @@ The business owner fills the **change form** ([`templates/tprm/change-form.md`](
 Use the third-party-risk-analyst subagent. type: review vendor: <vendor> previous: docs/vendors/<vendor>/decision-<date>.md change: docs/vendors/<vendor>/change-<date>.md evidence: docs/vendors/<vendor>/evidence/
 ```
 The agent reads the **last tier from the saved record** (not from memory), recalculates it, and shows `Previous: Tier 3 → Proposed: Tier 2 — because …`. Higher tiers apply at once; lower tiers need the TPRM lead. It refreshes only expired or affected evidence and shows old findings as **Fixed · Still open · Overdue**. Then Steps 3–7 as above.
+
+**Quarterly checks (Tier 1):** ask Claude to re-run the passive checks — `Re-check PayFlow's external security: external_checks: on domains: payflow.example.com` — and it compares with the last result and lists what **got worse** (e.g. DMARC weakened, certificate expiring within 30 days).
 
 ### Something happened (trigger)
 ```text
@@ -135,6 +158,9 @@ Pick **third-party-risk-analyst** in the Copilot Chat agent dropdown and reply t
 | `policy:` | Only to use a different policy file |
 | `as_of:` | Date for expiry and overdue checks |
 | `public_lookups: on` | Allow a public company-registry lookup of the legal entity |
+| `external_checks: on` + `domains:` | Allow passive email/web checks of the domains you confirm |
+| `external:` / `ratings:` / `trust_center:` | Outside-in results, your ratings export, the vendor's trust centre |
+| `next: prefill` | Pre-fill the questionnaire before sending it |
 | `?` | Usage card |
 
 | If you see | Fix |

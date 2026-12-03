@@ -1,3 +1,4 @@
 openpyxl>=3.1
+dnspython>=2.4
 # optional, only for old .xls questionnaires:
 # xlrd>=2.0
