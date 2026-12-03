@@ -274,6 +274,10 @@ What I do (read-only): evidence-based vendor risk assessment - tier the vendor
 find gaps, prepare the decision pack and Excel tracker, and watch deadlines.
 Humans confirm the tier and make every decision.
 
+Tiers:      1 Critical . 2 High . 3 Medium . 4 Low   ("Don't know" = High until confirmed)
+Files:      docs/vendors/<vendor>/  intake-*.md . evidence/ (vendor documents)
+            . evidence/external/ (website test reports)
+
 Start:      type: new|review|trigger|portfolio|exit   (or send nothing to get the menu)
 New vendor: type: new  vendor: <name>  intake: <filled form>   (no intake? I print the questions)
   1. I return a PLAN (tier, documents to request, website tests) -> confirm the tier,
@@ -287,6 +291,9 @@ New vendor: type: new  vendor: <name>  intake: <filled form>   (no intake? I pri
        review: <review JSON>  evidence: <folder>  next: continue | finalise - <reason>
   4. I return the RESULT (decision pack). Record the decision:
        previous: <result JSON>  decision: approve with conditions - <name, role>, <date>
+Replies:    tier: confirm - <name, role>  |  tier: <1-4> - <reason> - <name, role>
+            decision: approve | approve with conditions | reject | accept risk F-# |
+                      exception F-#  - <name, role>, <YYYY-MM-DD>[, conditions / expiry]
 Existing:   type: review  vendor: <name>  previous: <last record JSON>  change: <change form>
 Event:      type: trigger vendor: <name>  previous: <record>  change: <what happened>
 Portfolio:  type: portfolio  register: <vendor list>
@@ -294,6 +301,8 @@ Exit:       type: exit  vendor: <name>  previous: <record>  evidence: <exit mate
 Pre-fill extras: [ratings: <export>]  [trust_center: <url> + external_checks: on]
 Options:    regimes: EU-DORA, IN-RBI, ...   sector: financial|general   policy: <file>
             as_of: YYYY-MM-DD   public_lookups: off|on   depth: standard|thorough
+Continue later (Claude Code): new chat -> "Continue the third-party-risk-analyst
+            assessment for <vendor>"
 
 Excel questionnaires must be converted first:  python tools/tprm/tprm.py convert <file>
 Website tests (required): Internet.nl email + website, MECSA, SSL Labs - run by hand,
