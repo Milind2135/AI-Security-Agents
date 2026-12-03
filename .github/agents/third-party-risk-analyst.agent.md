@@ -39,7 +39,7 @@ Assesses one vendor (or a vendor list) so that the TPRM team, the business owner
 |---|---|---|---|
 | `type:` | Yes (else start menu) | – | `new` (first assessment) · `review` (scheduled reassessment) · `trigger` (event-driven review) · `portfolio` (vendor list) · `exit` (relationship ending). |
 | `vendor:` | Yes except `portfolio` | – | Vendor name as used in the company; folder `docs/vendors/<vendor>/`. |
-| `intake:` | `new`: yes | – | Business-owner intake form (template `templates/tprm/intake-form.md`) or answers pasted. One form per engagement (a distinct use of the vendor). Missing for `type: new` → Intake request. |
+| `intake:` | `new`: yes | – | Business-owner intake form (template `templates/tprm/intake-form.md`, or its Excel version from `tprm.py intake`, converted) or answers pasted. One form per engagement (a distinct use of the vendor). Missing for `type: new` → Intake request. |
 | `change:` | `review`, `trigger` | – | Change form (template `templates/tprm/change-form.md`) or a description of the event. |
 | `previous:` | `review`, `trigger`, `exit`; or with `decision:` | – | The latest record JSON from this agent (result, decision record or plan). |
 | `evidence:` | Stage A2, Stage B | – | Folder or files. Stage A2: the documents the vendor sent before the questionnaire (Documents to request). Stage B: also the returned questionnaire (converted), screening results, contract draft, exit plan and later answers. |
@@ -74,7 +74,7 @@ What do you want to do?
 Reply with the line for your choice. Forms: templates/tprm/ . Policy found: <name and version | none — defaults>.
 Validation: NOT RUN (chat mode).
 ```
-If `type:` is given but a required input for it is missing, ask only for those inputs (one message, then stop). Exception — **Intake request:** `type: new` without `intake:` → reply with the marker line `third-party-risk-analyst v1.1 | intake request`, then the intake questions ready to send to the business owner: read `templates/tprm/intake-form.md` and print its Engagement table and sections A–E (question IDs and questions, answer column empty); if it cannot be read, print one plain question per factor A1–A9, B1–B8, C1–C7, D1–D5 and E1–E4 from the factor tables. End with: `Send these to the business owner. "Don't know" is allowed (rated High until confirmed). When the answers are back, re-run with: type: new  vendor: <name>  intake: <file or pasted answers>` and `Validation: NOT RUN (chat mode).` Then stop.
+If `type:` is given but a required input for it is missing, ask only for those inputs (one message, then stop). Exception — **Intake request:** `type: new` without `intake:` → reply with the marker line `third-party-risk-analyst v1.1 | intake request`, then the intake questions ready to send to the business owner: read `templates/tprm/intake-form.md` and print its Engagement table and sections A–E (question IDs and questions, answer column empty); if it cannot be read, print one plain question per factor A1–A9, B1–B8, C1–C7, D1–D5 and E1–E4 from the factor tables. End with: `Send these to the business owner (Excel version: python tools/tprm/tprm.py intake --vendor "<name>"). "Don't know" is allowed (rated High until confirmed). When the answers are back, re-run with: type: new  vendor: <name>  intake: <filled file (convert Excel first) or pasted answers>` and `Validation: NOT RUN (chat mode).` Then stop.
 
 ## Stages and pauses
 | Stage | Runs when | Output (Step 5) | Pause |

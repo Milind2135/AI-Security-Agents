@@ -10,6 +10,9 @@ Commands
       (scoping and tier) and the question bank. With --prefill, adds our pre-filled
       answers and their sources, a Confirm / Correct column and the received-document
       status. Always adds a Declaration tab for the vendor to sign.
+  intake --vendor <name> [--form <intake-form.md>] [--out <file.xlsx>]
+      Build the business-owner intake form as Excel (from templates/tprm/intake-form.md)
+      to send to the business owner. Convert the returned file with 'convert'.
   workbook <saved result.md> [--bank <csv>] [--extra <csv>] [--out <file.xlsx>]
       Build the internal assessment workbook (summary, scoping, evidence, one tab per
       domain with assessor and QA columns, findings, actions, decision log ...).
@@ -33,6 +36,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 DEFAULT_BANK = os.path.join(REPO, "templates", "tprm", "question-bank.csv")
 DEFAULT_EXTRA = os.path.join(REPO, "docs", "vendors", "_policy", "extra-questions.csv")
 DECLARATION = os.path.join(REPO, "templates", "tprm", "vendor-declaration.md")
+INTAKE_FORM = os.path.join(REPO, "templates", "tprm", "intake-form.md")
 
 DOMAINS = [
     ("00", "Vendor profile"), ("01", "Documents and assurance"), ("02", "Governance and risk management"),
@@ -408,6 +412,59 @@ def questionnaire(plan_path, bank, extra, out, prefill_path=None):
     print("Wrote %s (%d questions%s)" % (out, count, ", %d pre-filled" % len(pre) if pre else ""))
 
 
+# ---------------------------------------------------------------- intake
+def intake(vendor, form, out):
+    if not os.path.exists(form):
+        die("intake form template not found: %s" % form)
+    S, openpyxl = styles()
+    section, intro, rows = None, [], []
+    with open(form, encoding="utf-8") as f:
+        for line in f:
+            t = line.rstrip("\n")
+            if t.startswith("## "):
+                section = t[3:].strip()
+                continue
+            if t.startswith("# "):
+                continue
+            if t.startswith("|"):
+                cells = [c.strip() for c in t.strip().strip("|").split("|")]
+                if not cells or set("".join(cells)) <= set("-: ") or cells[0] in ("ID", "Field"):
+                    continue
+                if len(cells) >= 3:
+                    rows.append([section, cells[0], cells[1], ""])
+                else:
+                    rows.append([section, "", cells[0], ""])
+            elif section is None and t.strip() and not t.startswith("Save the filled form"):
+                intro.append(re.sub(r"[`*]", "", t.strip()))
+    if not rows:
+        die("no questions found in %s" % form)
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Instructions"
+    lines = [("Third-party intake form — %s" % vendor, S["title"]),
+             ("Prepared: %s" % dt.date.today().isoformat(), None), ("", None)] + [(t, None) for t in intro] + [
+             ("", None), ("Answer every row on the 'Intake' tab (yellow column). One form per engagement.", None),
+             ("Return this file to the TPRM team. Do not include passwords, keys or real personal data.", None)]
+    for i, (t, font) in enumerate(lines, start=1):
+        c = ws.cell(row=i, column=1, value=t)
+        c.alignment = S["wrap"]
+        if font:
+            c.font = font
+    ws.column_dimensions["A"].width = 120
+    w = wb.create_sheet("Intake")
+    write_table(w, ["Section", "ID", "Question", "Answer"], rows, [28, 7, 80, 60], S=S, fills={"Answer": S["vendor"]})
+    so = wb.create_sheet("Completed by")
+    for j, label in enumerate(["Vendor", "Engagement", "Completed by (name, role, team)", "Date (YYYY-MM-DD)"], start=1):
+        so.cell(row=j, column=1, value=label).font = S["bold"]
+        so.cell(row=j, column=2, value=vendor if j == 1 else None).fill = S["vendor"]
+    so.column_dimensions["A"].width = 35
+    so.column_dimensions["B"].width = 60
+    slug = re.sub(r"\W+", "-", vendor).strip("-").lower()
+    out = out or "intake-form-%s-%s.xlsx" % (slug, dt.date.today().isoformat())
+    wb.save(out)
+    print("Wrote %s (%d questions)" % (out, len(rows)))
+
+
 # ---------------------------------------------------------------- workbook
 def workbook(result_path, bank, extra, out):
     rec = load_record(result_path, ("result", "decision", "review", "exit"))
@@ -590,7 +647,11 @@ def main():
         if name == "questionnaire":
             s.add_argument("--prefill", help="saved prefill message (adds the 'Pre-filled by us' column)")
     r = sub.add_parser("register"); r.add_argument("file"); r.add_argument("--out")
+    i = sub.add_parser("intake"); i.add_argument("--vendor", required=True); i.add_argument("--out")
+    i.add_argument("--form", default=INTAKE_FORM)
     a = p.parse_args()
+    if a.cmd == "intake":
+        return intake(a.vendor, a.form, a.out)
     if not os.path.exists(a.file):
         die("not found: " + a.file)
     if a.cmd == "convert":

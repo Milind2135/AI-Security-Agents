@@ -29,11 +29,13 @@ Agent instructions: [`.github/agents/third-party-risk-analyst.agent.md`](../../.
 Replace `<vendor>` with a short folder name, e.g. `payflow`.
 
 ### Step 1: The business owner fills the intake form
-Send them [`templates/tprm/intake-form.md`](../../templates/tprm/intake-form.md) (about 35 short questions: data, access, business impact, regulation, technology), or start the agent without a form and it prints the questions for you to copy:
+Start the agent without a form:
 ```text
 Use the third-party-risk-analyst subagent. type: new vendor: <vendor>
 ```
-`Don't know` is allowed — the agent treats it as **High** until someone confirms. Save their answers as `docs/vendors/<vendor>/intake-<engagement>.md`.
+It shows the intake questions (about 45 short questions: data, access, business impact, regulation, technology), and Claude saves them as an **Excel file** `docs/vendors/<vendor>/intake-form-<vendor>-<date>.xlsx`. Send that file to the business owner. (Without Claude Code: `python tools/tprm/tprm.py intake --vendor "<vendor>"`, or send the Markdown form [`templates/tprm/intake-form.md`](../../templates/tprm/intake-form.md).)
+
+`Don't know` is allowed — the agent treats it as **High** until someone confirms. Save the returned file in `docs/vendors/<vendor>/` and say `continue`; Claude converts it and runs the plan.
 
 ### Step 2: Get the plan
 ```text
