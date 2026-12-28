@@ -30,7 +30,7 @@ Goal: the agents that pass their tests in **Claude Code** produce equivalent, ch
 | 6 | **The agent loads.** | Agent dropdown lists the agent; right-click in Chat → **Diagnostics** shows no errors for it; the first reply line is the preflight marker (e.g. `vm-triage v5.0 \| preflight`) and names the page-fetch and web-search tools. |
 | 7 | **Tool approvals.** | Approve page fetches. Reject anything that edits files or runs commands. Change auto-approve settings only if policy allows. |
 | 8 | **Re-run the golden tests** with the production model and compare with the baseline. | Record runtime, model, depth, tools and pass/fail in `tests/<agent>/results.md`. |
-| 9 | **Data handling.** Agents that see internal data (soc-analyst, vulnerability-hunt) may only receive what your organisation's data policy allows for its enterprise Copilot. Golden tests stay synthetic. | Check your data classification policy. |
+| 9 | **Data handling.** Agents that see internal data (soc-analyst, vulnerability-exposure-analyst) may only receive what your organisation's data policy allows for its enterprise Copilot. Golden tests stay synthetic. | Check your data classification policy. |
 
 ## 4. Differences you may see, and what to do
 | You see | Likely cause | Action |
@@ -47,5 +47,5 @@ Goal: the agents that pass their tests in **Claude Code** produce equivalent, ch
 |---|---|
 | `vm-triage` | Page fetch (required); web search (optional). Public data only. |
 | `soc-analyst` | Read access to supplied alerts/logs; optional read-only SIEM/EDR MCP tools added to `tools:`. Internal data → data policy applies. |
-| `vulnerability-hunt` | Inventory/SBOM/scanner exports or read-only inventory tools; ticket creation only if a ticketing MCP tool is approved and `ticketing: create` is requested. |
+| `vulnerability-exposure-analyst` | Inventory/SBOM/scanner exports or read-only inventory tools; ticket creation only if a ticketing MCP tool is approved and `ticketing: create` is requested. |
 | `threat-intel-analyst` | Page fetch; web search recommended. |

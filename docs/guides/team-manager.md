@@ -11,7 +11,7 @@ Agent instructions: [`.github/agents/team-manager.agent.md`](../../.github/agent
 | Use team-manager when… | Example |
 |---|---|
 | You're not sure which agent to use | "We got a strange login alert and the user also reported a phishing email." |
-| A request needs several agents in order | "Are we affected by CVE-2021-44228, and how urgent is it?" (vm-triage, then vulnerability-hunt) |
+| A request needs several agents in order | "Are we affected by CVE-2021-44228, and how urgent is it?" (vm-triage, then vulnerability-exposure-analyst) |
 | You have several agent reports and need one answer | soc-analyst and threat-intel-analyst reports about the same incident |
 
 For a single, clear job (one alert, one CVE), go straight to that agent.
@@ -21,7 +21,7 @@ For a single, clear job (one alert, one CVE), go straight to that agent.
 | Agent | Handles |
 |---|---|
 | [vm-triage](vm-triage.md) | Public facts about one CVE |
-| [vulnerability-hunt](vulnerability-hunt.md) | Whether a CVE affects **your** assets (needs vm-triage's JSON + an inventory) |
+| [vulnerability-exposure-analyst](vulnerability-exposure-analyst.md) | Whether a CVE affects **your** assets (needs vm-triage's JSON + an inventory) |
 | [soc-analyst](soc-analyst.md) | One alert, or a small group of related alerts; with `mode: hunt`, hunting in your own logs ("were we breached?", "are other hosts affected?") |
 | [cloud-security-analyst](cloud-security-analyst.md) | Cloud alerts, or cloud posture from IaC and IAM exports |
 | [threat-modeler](threat-modeler.md) | Threat model of one system's design |
