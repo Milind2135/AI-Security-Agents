@@ -108,6 +108,7 @@ def convert(path, out):
     else:
         die("convert supports .xlsx, .xlsm, .xls and .csv")
     out = out or os.path.splitext(path)[0] + ".converted.md"
+    ensure_parent(out)
     with open(out, "w", encoding="utf-8") as f:
         f.write("\n".join(parts))
     print("Wrote " + out)
@@ -151,6 +152,12 @@ def load_record(path, stages=None):
             "'Validation: NOT RUN (chat mode).'" % (AGENT, " (stage %s)" % "/".join(stages) if stages else "", path))
     return found
 
+
+
+def ensure_parent(path):
+    """Create the output file's folder if it does not exist yet."""
+    folder = os.path.dirname(os.path.abspath(path))
+    os.makedirs(folder, exist_ok=True)
 
 def load_bank(bank, extra):
     rows = []
@@ -417,6 +424,7 @@ def questionnaire(plan_path, bank, extra, out, prefill_path=None):
     out = out or os.path.join(os.path.dirname(os.path.abspath(plan_path)),
                               "questionnaire-%s-%s.xlsx" % (re.sub(r"\W+", "-", vendor).strip("-").lower(),
                                                             dt.date.today().isoformat()))
+    ensure_parent(out)
     wb.save(out)
     print("Wrote %s (%d questions%s)" % (out, count, ", %d pre-filled" % len(pre) if pre else ""))
 
@@ -470,6 +478,7 @@ def intake(vendor, form, out):
     so.column_dimensions["B"].width = 60
     slug = re.sub(r"\W+", "-", vendor).strip("-").lower()
     out = out or "intake-form-%s-%s.xlsx" % (slug, dt.date.today().isoformat())
+    ensure_parent(out)
     wb.save(out)
     print("Wrote %s (%d questions)" % (out, len(rows)))
 
@@ -604,6 +613,7 @@ def workbook(result_path, bank, extra, out):
     vendor_slug = re.sub(r"\W+", "-", vendor).strip("-").lower()
     out = out or os.path.join(os.path.dirname(os.path.abspath(result_path)),
                               "assessment-%s-%s.xlsx" % (vendor_slug, dt.date.today().isoformat()))
+    ensure_parent(out)
     wb.save(out)
     print("Wrote " + out)
 
@@ -642,6 +652,7 @@ def register(src, out):
     write_table(ws, header, rows, widths, S=S)
     out = out or os.path.join(src if os.path.isdir(src) else os.path.dirname(os.path.abspath(src)),
                               "register-%s.xlsx" % dt.date.today().isoformat())
+    ensure_parent(out)
     wb.save(out)
     print("Wrote %s (%d vendors)" % (out, len(rows)))
 
