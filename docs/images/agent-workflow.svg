@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 660" width="1060" height="660" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#e8eef5"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1060" height="660" rx="14" fill="#1f2d3d"/>
+  <text x="530" y="38" text-anchor="middle" fill="#ffffff" font-size="21" font-weight="600">How the agents work together</text>
+
+  <!-- area labels -->
+  <text x="140" y="92" text-anchor="middle" fill="#9fb3c8" font-size="13" font-weight="600">SECURITY OPERATIONS</text>
+  <text x="140" y="322" text-anchor="middle" fill="#9fb3c8" font-size="13" font-weight="600">DESIGN AND GOVERNANCE</text>
+  <text x="931" y="172" text-anchor="middle" fill="#9fb3c8" font-size="13" font-weight="600">VULNERABILITY TEAM</text>
+
+  <!-- request and summary -->
+  <rect x="285" y="150" width="170" height="40" rx="8" fill="#3d8bd6"/>
+  <text x="370" y="175" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600">Security request</text>
+  <line x1="370" y1="190" x2="370" y2="246" stroke="#e8eef5" stroke-width="2" marker-end="url(#ah)"/>
+  <rect x="245" y="580" width="250" height="44" rx="8" fill="#3d8bd6"/>
+  <text x="370" y="607" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="600">One evidence-traced summary</text>
+  <line x1="370" y1="420" x2="370" y2="576" stroke="#e8eef5" stroke-width="2" marker-end="url(#ah)"/>
+
+  <!-- hub 1: team-manager -->
+  <g transform="translate(370,333)">
+    <circle r="78" fill="none" stroke="#e74c3c" stroke-width="16" stroke-dasharray="112 378.1" stroke-dashoffset="0"/>
+    <circle r="78" fill="none" stroke="#f1c40f" stroke-width="16" stroke-dasharray="112 378.1" stroke-dashoffset="-122.5"/>
+    <circle r="78" fill="none" stroke="#2ecc71" stroke-width="16" stroke-dasharray="112 378.1" stroke-dashoffset="-245"/>
+    <circle r="78" fill="none" stroke="#3498db" stroke-width="16" stroke-dasharray="112 378.1" stroke-dashoffset="-367.5"/>
+    <circle r="66" fill="#2b3e52"/>
+    <text y="-4" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">team-manager</text>
+    <text y="16" text-anchor="middle" fill="#c9d6e3" font-size="12">route &amp; combine</text>
+  </g>
+
+  <!-- hub 2: vulnerability-response-manager -->
+  <g transform="translate(720,333)">
+    <circle r="78" fill="none" stroke="#2ecc71" stroke-width="16" stroke-dasharray="112 378.1" stroke-dashoffset="0"/>
+    <circle r="78" fill="none" stroke="#3498db" stroke-width="16" stroke-dasharray="112 378.1" stroke-dashoffset="-122.5"/>
+    <circle r="78" fill="none" stroke="#f1c40f" stroke-width="16" stroke-dasharray="112 378.1" stroke-dashoffset="-245"/>
+    <circle r="78" fill="none" stroke="#e74c3c" stroke-width="16" stroke-dasharray="112 378.1" stroke-dashoffset="-367.5"/>
+    <circle r="66" fill="#2b3e52"/>
+    <text y="-12" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">vulnerability-</text>
+    <text y="5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">response-manager</text>
+    <text y="24" text-anchor="middle" fill="#c9d6e3" font-size="12">lead the case</text>
+  </g>
+
+  <!-- hub to hub -->
+  <line x1="452" y1="313" x2="638" y2="313" stroke="#e8eef5" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="545" y="303" text-anchor="middle" fill="#e8eef5" font-size="12">all vulnerability work</text>
+  <line x1="638" y1="355" x2="452" y2="355" stroke="#e8eef5" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="545" y="375" text-anchor="middle" fill="#e8eef5" font-size="12">case status &amp; sitrep</text>
+
+  <!-- left specialists -->
+  <g font-size="13">
+    <rect x="40" y="102" width="200" height="50" rx="7" fill="#f0b429"/>
+    <text x="140" y="123" text-anchor="middle" fill="#1f2d3d" font-weight="700">soc-analyst</text>
+    <text x="140" y="141" text-anchor="middle" fill="#1f2d3d" font-size="11">alerts &amp; threat hunts</text>
+    <rect x="40" y="166" width="200" height="50" rx="7" fill="#f0b429"/>
+    <text x="140" y="187" text-anchor="middle" fill="#1f2d3d" font-weight="700">cloud-security-analyst</text>
+    <text x="140" y="205" text-anchor="middle" fill="#1f2d3d" font-size="11">cloud attack paths</text>
+    <rect x="40" y="230" width="200" height="50" rx="7" fill="#f0b429"/>
+    <text x="140" y="251" text-anchor="middle" fill="#1f2d3d" font-weight="700">threat-intel-analyst</text>
+    <text x="140" y="269" text-anchor="middle" fill="#1f2d3d" font-size="11">actor / campaign brief</text>
+
+    <rect x="40" y="332" width="200" height="50" rx="7" fill="#f39c5a"/>
+    <text x="140" y="353" text-anchor="middle" fill="#1f2d3d" font-weight="700">threat-modeler</text>
+    <text x="140" y="371" text-anchor="middle" fill="#1f2d3d" font-size="11">design review</text>
+    <rect x="40" y="396" width="200" height="50" rx="7" fill="#f39c5a"/>
+    <text x="140" y="417" text-anchor="middle" fill="#1f2d3d" font-weight="700">third-party-risk-analyst</text>
+    <text x="140" y="435" text-anchor="middle" fill="#1f2d3d" font-size="11">vendor risk</text>
+    <rect x="40" y="478" width="200" height="50" rx="7" fill="#2b3e52" stroke="#f39c5a" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="140" y="499" text-anchor="middle" fill="#f39c5a" font-weight="700">ai-security-auditor</text>
+    <text x="140" y="517" text-anchor="middle" fill="#f39c5a" font-size="11">AI system audit · in testing</text>
+  </g>
+  <!-- TPR to auditor -->
+  <text x="140" y="548" text-anchor="middle" fill="#f39c5a" font-size="11">team-manager routes here after merge</text>
+  <line x1="140" y1="446" x2="140" y2="474" stroke="#e8eef5" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="150" y="465" fill="#e8eef5" font-size="11">vendor AI record</text>
+
+  <!-- spokes left (route out, report back) -->
+  <g stroke="#e8eef5" stroke-width="1.6" fill="none">
+    <line x1="240" y1="127" x2="306" y2="276" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <line x1="240" y1="191" x2="296" y2="292" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <line x1="240" y1="255" x2="291" y2="310" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <line x1="240" y1="357" x2="291" y2="345" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <line x1="240" y1="421" x2="297" y2="370" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <line x1="240" y1="503" x2="309" y2="388" stroke-dasharray="6 4" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  </g>
+
+  <!-- right specialists -->
+  <g font-size="13">
+    <rect x="818" y="186" width="226" height="50" rx="7" fill="#27ae60"/>
+    <text x="931" y="207" text-anchor="middle" fill="#ffffff" font-weight="700">vm-triage</text>
+    <text x="931" y="225" text-anchor="middle" fill="#eafaf1" font-size="11">public CVE facts</text>
+    <rect x="818" y="308" width="226" height="50" rx="7" fill="#27ae60"/>
+    <text x="931" y="329" text-anchor="middle" fill="#ffffff" font-weight="700" font-size="12.5">vulnerability-exposure-analyst</text>
+    <text x="931" y="347" text-anchor="middle" fill="#eafaf1" font-size="11">am I affected?</text>
+    <rect x="818" y="430" width="226" height="50" rx="7" fill="#27ae60"/>
+    <text x="931" y="451" text-anchor="middle" fill="#ffffff" font-weight="700" font-size="11.5">vulnerability-remediation-engineer</text>
+    <text x="931" y="469" text-anchor="middle" fill="#eafaf1" font-size="11">fixed &amp; proven?</text>
+  </g>
+  <line x1="931" y1="236" x2="931" y2="304" stroke="#e8eef5" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="939" y="275" fill="#e8eef5" font-size="11">JSON</text>
+  <line x1="931" y1="358" x2="931" y2="426" stroke="#e8eef5" stroke-width="2" marker-end="url(#ah)"/>
+  <text x="939" y="397" fill="#e8eef5" font-size="11">JSON</text>
+  <g stroke="#e8eef5" stroke-width="1.6" fill="none">
+    <line x1="814" y1="211" x2="774" y2="276" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <line x1="814" y1="333" x2="802" y2="333" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <line x1="814" y1="455" x2="774" y2="390" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  </g>
+
+  <!-- exposed assets to SOC -->
+  <path d="M 900 308 C 880 70, 450 60, 244 120" fill="none" stroke="#f1c40f" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+  <text x="560" y="122" text-anchor="middle" fill="#f1c40f" font-size="11">affected &amp; exposed assets → threat hunt</text>
+
+  <!-- legend -->
+  <g font-size="11" fill="#c9d6e3">
+    <line x1="560" y1="590" x2="600" y2="590" stroke="#e8eef5" stroke-width="2" marker-end="url(#ah)"/>
+    <text x="608" y="594">handoff (JSON) or report back</text>
+    <line x1="560" y1="612" x2="600" y2="612" stroke="#f1c40f" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ah)"/>
+    <text x="608" y="616">suggested follow-up a person starts</text>
+    <rect x="800" y="582" width="16" height="14" fill="none" stroke="#f39c5a" stroke-dasharray="4 3"/>
+    <text x="822" y="594">in testing (not on main yet)</text>
+  </g>
+</svg>
