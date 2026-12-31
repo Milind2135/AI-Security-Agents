@@ -23,6 +23,54 @@ Agent instructions: [`.github/agents/ai-security-auditor.agent.md`](../../.githu
 4. **Get a draft report:** each check marked Effective, Partially effective or Not effective, plus findings. Management answers each finding (`responses:`).
 5. **Get the final report** (8 parts, proposed opinion) and an Excel workbook. The audit lead reviews and signs it; the agent never does.
 
+## Sample commands (fake values: copy and try)
+These use the **synthetic** test systems that ship with this repository, so you can run them as they are. For a real audit, replace the paths with your folder in `docs/ai-audits/<system>/` and use your own name and role. Start each one in Claude Code with `@ai-security-auditor` (or "Use the ai-security-auditor subagent." followed by the same text).
+
+**1. Audit of an in-house chatbot (HelpBot Example), core standards only**
+```text
+@ai-security-auditor mode: audit system: tests/ai-security-auditor/fixtures/s1-helpbot intake: tests/ai-security-auditor/fixtures/s1-helpbot/intake.md auditor: Q. Example, Internal Audit Manager, not involved in building or operating HelpBot as_of: 2026-12-03
+```
+You get the **plan**. Reply in the same chat to confirm the scope, add the India rules and start fieldwork with the authorised test results:
+```text
+scope: confirm — Q. Example, Internal Audit Manager; packs: India. evidence ready, tests: tests/ai-security-auditor/fixtures/s1-helpbot/tests/
+```
+You get the **draft report**. Give the management responses to get the **final report**:
+```text
+responses: tests/ai-security-auditor/fixtures/s1-helpbot/responses.md
+```
+
+**2. Readiness review of a bought copilot, reusing the vendor assessment from TPRM**
+```text
+@ai-security-auditor mode: readiness system: tests/ai-security-auditor/fixtures/s2-copilot intake: tests/ai-security-auditor/fixtures/s2-copilot/intake.md tprm: tests/ai-security-auditor/fixtures/s2-copilot/tprm-review-copilot.md packs: India as_of: 2026-12-03
+```
+Then: `scope: confirm — R. Example, IT Risk Lead` → **readiness report** (maturity per area and a roadmap; no opinion).
+
+**3. Audit of a payments agent under the EU AI Act**
+```text
+@ai-security-auditor mode: audit system: tests/ai-security-auditor/fixtures/s3-payments-agent intake: tests/ai-security-auditor/fixtures/s3-payments-agent/intake.md packs: EU-AI-Act auditor: Q. Example, Internal Audit Manager, independent of the payments team as_of: 2026-12-03
+```
+
+**4. Follow-up of earlier findings**
+```text
+@ai-security-auditor mode: followup system: tests/ai-security-auditor/fixtures/s1-helpbot previous: tests/ai-security-auditor/fixtures/tool-samples/final-report-sample.md as_of: 2026-12-03
+```
+
+**5. Help and start menu**
+```text
+@ai-security-auditor ?
+```
+(`?` shows the usage card; sending the agent with nothing after it shows the start menu.)
+
+**Changing the scope instead of confirming it** (example: the audit lead decides on Tier 4):
+```text
+scope: tier 4 — payments can be made without approval and the stop switch is untested — Q. Example, Internal Audit Manager
+```
+
+**Your own system, same pattern:**
+```text
+@ai-security-auditor mode: audit system: docs/ai-audits/<system>/ intake: docs/ai-audits/<system>/intake.md packs: India auditor: <your name>, <your role>, not involved in building or operating <system>
+```
+
 ## Part 0: One-time setup
 1. Create the folder `docs/ai-audits/<system>/` (e.g. `docs/ai-audits/helpbot/`) and put the system's material in it (policies, minutes, inventory record, model card, AIBOM, RAG source list, system-prompt summary, settings exports, logs, test results, contracts). Put authorised test results in a `tests/` subfolder.
 2. Excel export: `python -m pip install openpyxl` (skip if you did the TPRM or threat-modeler setup).
