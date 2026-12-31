@@ -5,9 +5,14 @@ Commands
   convert <file> [--out <file.md>]
       Turn a vendor's Excel questionnaire (.xlsx, .xlsm, .xls) or CSV into Markdown
       that the agent can read. Macros are never run (the file is only read as data).
-  questionnaire <saved plan.md> [--bank <csv>] [--extra <csv>] [--out <file.xlsx>]
+  questionnaire <saved plan.md> [--prefill <saved prefill.md>] [--bank <csv>] [--extra <csv>] [--out <file.xlsx>]
       Build the Excel questionnaire to send to the vendor, from the agent's plan
-      (scoping and tier) and the question bank. Vendor columns only.
+      (scoping and tier) and the question bank. With --prefill, adds our pre-filled
+      answers and their sources, a Confirm / Correct column and the received-document
+      status. Always adds a Declaration tab for the vendor to sign.
+  intake --vendor <name> [--form <intake-form.md>] [--out <file.xlsx>]
+      Build the business-owner intake form as Excel (from templates/tprm/intake-form.md)
+      to send to the business owner. Convert the returned file with 'convert'.
   workbook <saved result.md> [--bank <csv>] [--extra <csv>] [--out <file.xlsx>]
       Build the internal assessment workbook (summary, scoping, evidence, one tab per
       domain with assessor and QA columns, findings, actions, decision log ...).
@@ -30,6 +35,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 DEFAULT_BANK = os.path.join(REPO, "templates", "tprm", "question-bank.csv")
 DEFAULT_EXTRA = os.path.join(REPO, "docs", "vendors", "_policy", "extra-questions.csv")
+DECLARATION = os.path.join(REPO, "templates", "tprm", "vendor-declaration.md")
+INTAKE_FORM = os.path.join(REPO, "templates", "tprm", "intake-form.md")
 
 DOMAINS = [
     ("00", "Vendor profile"), ("01", "Documents and assurance"), ("02", "Governance and risk management"),
@@ -101,6 +108,7 @@ def convert(path, out):
     else:
         die("convert supports .xlsx, .xlsm, .xls and .csv")
     out = out or os.path.splitext(path)[0] + ".converted.md"
+    ensure_parent(out)
     with open(out, "w", encoding="utf-8") as f:
         f.write("\n".join(parts))
     print("Wrote " + out)
@@ -144,6 +152,16 @@ def load_record(path, stages=None):
             "'Validation: NOT RUN (chat mode).'" % (AGENT, " (stage %s)" % "/".join(stages) if stages else "", path))
     return found
 
+
+
+NO_ANSWER_LINE = ("%d. 'Evidence to provide' applies when you answer Yes or Partly. If you answer No or N/A, explain why "
+                  "instead. For a control you don't have, give your plan and target date if there is one.")
+
+
+def ensure_parent(path):
+    """Create the output file's folder if it does not exist yet."""
+    folder = os.path.dirname(os.path.abspath(path))
+    os.makedirs(folder, exist_ok=True)
 
 def load_bank(bank, extra):
     rows = []
@@ -215,8 +233,16 @@ def domain_of(depth_list, code):
 
 
 # ---------------------------------------------------------------- questionnaire
-def questionnaire(plan_path, bank, extra, out):
-    rec = load_record(plan_path, ("plan", "review", "result"))
+def questionnaire(plan_path, bank, extra, out, prefill_path=None):
+    rec = load_record(plan_path, ("plan", "review", "result", "prefill"))
+    pre = {}
+    if prefill_path:
+        prec = load_record(prefill_path, ("prefill",))
+        pre = {p.get("q"): p for p in prec.get("prefill") or [] if p.get("q")}
+        if not rec.get("scoping") and prec.get("scoping"):
+            rec = prec
+        elif prec.get("document_requests"):
+            rec = dict(rec, document_requests=prec["document_requests"])
     S, openpyxl = styles()
     from openpyxl.worksheet.datavalidation import DataValidation
     qs = load_bank(bank, extra)
@@ -224,9 +250,12 @@ def questionnaire(plan_path, bank, extra, out):
     vendor = (rec.get("vendor") or {}).get("name") or "vendor"
     tier = (rec.get("ratings") or {}).get("tier")
     depth = {}
+    not_asked = set()
     for code, _ in DOMAINS:
         d = domain_of(scoping, code)
         depth[code] = (d or {}).get("depth", "N/A" if scoping else "Key")
+        not_asked.update((d or {}).get("not_asked") or [])
+    qs = [q for q in qs if q["id"] not in not_asked]
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "Instructions"
@@ -236,16 +265,35 @@ def questionnaire(plan_path, bank, extra, out):
         ("Prepared: %s   Tier used for scoping: %s" % (dt.date.today().isoformat(), tier or "not set"), None),
         ("", None),
         ("How to answer", S["bold"]),
-        ("1. Start with the 'Evidence' tab: send the documents listed there first. Independent reports and certificates "
-         "can answer many questions for you.", None),
-        ("2. Answer every question on the 'High-level' tab. If you answer No or N/A to a high-level question, explain why; "
-         "the detailed questions for that area may then not apply.", None),
-        ("3. Answer the questions on each area tab. 'A good answer includes' tells you what we need. Put document "
-         "references in 'Evidence reference'.", None),
-        ("4. Do not include passwords, keys or personal data of individuals. Return the file and documents to your contact.", None),
-        ("", None),
-        ("Response values: Yes · No · Partly · N/A", None),
     ]
+    if pre:
+        lines += [
+            ("1. We have pre-filled some answers from the documents you sent and from public tests of your email and "
+             "website settings. Each pre-filled answer shows its source.", None),
+            ("2. For every pre-filled answer choose 'Confirm' or 'Correct' in the 'Confirm or correct' column. If you "
+             "choose 'Correct', write the right answer in 'Your explanation or correction' and give the evidence.", None),
+            ("3. Answer every question that is not pre-filled in the 'Response' column (Yes · No · Partly · N/A) and explain "
+             "in 'Your explanation or correction'. If you answer No or N/A to a high-level question, explain why.", None),
+            ("4. The 'Evidence' tab shows which documents we have received. Please send the ones marked 'Please send'. "
+             "'Evidence to provide' on each question names the documents that support the answer; put document "
+             "references in 'Evidence reference'.", None),
+            (NO_ANSWER_LINE % 5, None),
+            ("6. An officer of your company must complete and sign the 'Declaration' tab.", None),
+            ("7. Do not include passwords, keys or personal data of individuals. Return the file and documents to your contact.", None),
+        ]
+    else:
+        lines += [
+            ("1. Start with the 'Evidence' tab: send the documents listed there first. Independent reports and certificates "
+             "can answer many questions for you.", None),
+            ("2. Answer every question on the 'High-level' tab. If you answer No or N/A to a high-level question, explain why; "
+             "the detailed questions for that area may then not apply.", None),
+            ("3. Answer the questions on each area tab. 'A good answer includes' tells you what we need and 'Evidence to "
+             "provide' which documents support the answer. Put document references in 'Evidence reference'.", None),
+            (NO_ANSWER_LINE % 4, None),
+            ("5. An officer of your company must complete and sign the 'Declaration' tab.", None),
+            ("6. Do not include passwords, keys or personal data of individuals. Return the file and documents to your contact.", None),
+        ]
+    lines += [("", None), ("Response values: Yes · No · Partly · N/A", None)]
     for i, (t, font) in enumerate(lines, start=1):
         c = ws.cell(row=i, column=1, value=t)
         if font:
@@ -254,37 +302,123 @@ def questionnaire(plan_path, bank, extra, out):
 
     ev = wb.create_sheet("Evidence")
     reqs = rec.get("document_requests") or []
-    write_table(ev, ["#", "Document requested", "Why we need it", "Validity", "Your document name", "Version",
-                     "Date / period", "File reference", "Comments"],
-                [[i, r.get("document"), r.get("why"), r.get("validity"), "", "", "", "", ""] for i, r in
-                 enumerate(reqs, start=1)] or [[1, "Policies and procedures relevant to the service", "", "", "", "", "", "", ""]],
-                [5, 45, 40, 22, 30, 10, 16, 20, 30], S=S,
+
+    def req_status(r):
+        raw = re.sub(r"\s*\(E-\d+\)", "", str(r.get("status") or "")).strip()
+        st = raw.lower()
+        if not st or st.startswith("not received"):
+            return "Please send"
+        if "not usable" in st:
+            why = re.search(r"not usable\s*\((.*)\)", raw, re.I)
+            return "Please send a current, in-scope version" + (" — %s" % why.group(1) if why else "")
+        if st.startswith("viewed"):
+            return "Viewed — please send a copy if you can"
+        if st == "received":
+            return "Received — thank you"
+        if "—" in raw:
+            rest = re.sub(r"\s+not received$", "", raw.split("—", 1)[1].strip(), flags=re.I)
+            return "Received — still needed: %s" % rest
+        return "Received — thank you"
+    write_table(ev, ["#", "Document requested", "Why we need it", "Answers questions", "Validity", "Evidence status",
+                     "Your document name", "Version", "Date / period", "File reference", "Comments"],
+                [[i, r.get("document"), r.get("why"), r.get("questions") or "", r.get("validity"), req_status(r),
+                  "", "", "", "", ""] for i, r in enumerate(reqs, start=1)]
+                or [[1, "Policies and procedures relevant to the service", "", "", "", "Please send", "", "", "", "", ""]],
+                [5, 45, 35, 18, 22, 22, 30, 10, 16, 20, 30], S=S,
                 fills={k: S["vendor"] for k in ("Your document name", "Version", "Date / period", "File reference", "Comments")})
 
-    resp_dv = lambda: DataValidation(type="list", formula1='"Yes,No,Partly,N/A"', allow_blank=True)
-    vendor_cols = ["Response", "Your explanation", "Evidence reference"]
-    header = ["ID", "Question", "Response", "A good answer includes", "Your explanation", "Evidence reference"]
-    widths = [11, 60, 11, 45, 50, 25]
+    resp_list = '"Yes,No,Partly,N/A"'
+    if pre:
+        header = ["ID", "Question", "Our pre-filled answer", "Source", "Confirm or correct", "Response",
+                  "A good answer includes", "Evidence to provide (if Yes or Partly)", "Your explanation or correction",
+                  "Evidence reference"]
+        widths = [11, 55, 45, 30, 14, 11, 40, 35, 45, 25]
+        vendor_cols = ["Your explanation or correction", "Evidence reference"]
+        ours = {k: S["assessor"] for k in ("Our pre-filled answer", "Source")}
+    else:
+        header = ["ID", "Question", "Response", "A good answer includes", "Evidence to provide (if Yes or Partly)", "Your explanation",
+                  "Evidence reference"]
+        widths = [11, 60, 11, 45, 35, 50, 25]
+        vendor_cols = ["Response", "Your explanation", "Evidence reference"]
+        ours = {}
+
+    def row(q):
+        if not pre:
+            return [q["id"], q["question"], "", q["good_answer_includes"], q.get("evidence_expected") or "", "", ""]
+        p = pre.get(q["id"])
+        if p:
+            src = "%s%s" % (p.get("source") or "", (" (%s)" % p["date"]) if p.get("date") else "")
+            return [q["id"], q["question"], p.get("answer") or "", src, "", "", q["good_answer_includes"],
+                    q.get("evidence_expected") or "", "", ""]
+        return [q["id"], q["question"], "Not pre-filled — please answer", "", "", "", q["good_answer_includes"],
+                q.get("evidence_expected") or "", "", ""]
+
+    def fill_sheet(w, rows):
+        fills = {k: S["vendor"] for k in vendor_cols}
+        fills.update(ours)
+        write_table(w, header, rows, widths, S=S, fills=fills)
+        if not pre:
+            dv = DataValidation(type="list", formula1=resp_list, allow_blank=True)
+            w.add_data_validation(dv)
+            if rows:
+                dv.add("C2:C%d" % (len(rows) + 1))
+            return
+        dv_c = DataValidation(type="list", formula1='"Confirm,Correct"', allow_blank=True)
+        dv_r = DataValidation(type="list", formula1=resp_list, allow_blank=True)
+        w.add_data_validation(dv_c)
+        w.add_data_validation(dv_r)
+        for i, r in enumerate(rows, start=2):
+            if r[0] in pre:
+                dv_c.add("E%d" % i)
+                w["E%d" % i].fill = S["vendor"]
+                w["F%d" % i].fill = S["grey"]
+            else:
+                dv_r.add("F%d" % i)
+                w["F%d" % i].fill = S["vendor"]
+                w["E%d" % i].fill = S["grey"]
 
     hl = wb.create_sheet("High-level")
-    hl_rows = [[q["id"], q["question"], "", q["good_answer_includes"], "", ""] for q in qs
+    hl_rows = [row(q) for q in qs
                if q["level"] == "High-level" and depth.get(q["domain_code"].zfill(2), "Key") != "N/A"]
-    write_table(hl, header, hl_rows, widths, S=S, fills={k: S["vendor"] for k in vendor_cols})
-    dv = resp_dv(); hl.add_data_validation(dv); dv.add("C2:C%d" % (len(hl_rows) + 1))
+    fill_sheet(hl, hl_rows)
 
     count = len(hl_rows)
     for code, name in DOMAINS:
         if depth.get(code) not in ("Full", "Key"):
             continue
-        rows = [[q["id"], q["question"], "", q["good_answer_includes"], "", ""] for q in qs
+        rows = [row(q) for q in qs
                 if q["domain_code"].zfill(2) == code and q["level"] in ("Key", "Full")
                 and (depth[code] == "Full" or q["level"] == "Key")]
         if not rows:
             continue
         w = wb.create_sheet(safe_title("%s %s" % (code, name)))
-        write_table(w, header, rows, widths, S=S, fills={k: S["vendor"] for k in vendor_cols})
-        dv = resp_dv(); w.add_data_validation(dv); dv.add("C2:C%d" % (len(rows) + 1))
+        fill_sheet(w, rows)
         count += len(rows)
+
+    dcl = wb.create_sheet("Declaration")
+    items = []
+    if os.path.exists(DECLARATION):
+        with open(DECLARATION, encoding="utf-8") as f:
+            items = [re.sub(r"\*\*", "", l.strip()) for l in f if re.match(r"^\d+\. ", l.strip())]
+    if not items:
+        items = ["1. The answers in this questionnaire and the documents we supplied are accurate, complete and current.",
+                 "2. We will tell you promptly if any of them changes."]
+    dlines = [("Vendor declaration", S["title"]),
+              ("To be completed and signed by an officer of the vendor (a director or a person authorised to sign "
+               "for the company).", None), ("", None),
+              ("On behalf of the vendor, I declare that, to the best of my knowledge after reasonable enquiry:", None)]
+    dlines += [(t, None) for t in items]
+    for i, (t, font) in enumerate(dlines, start=1):
+        c = dcl.cell(row=i, column=1, value=t)
+        c.alignment = S["wrap"]
+        if font:
+            c.font = font
+    base = len(dlines) + 2
+    for j, label in enumerate(["Vendor legal entity", "Name", "Role", "Signature", "Date (YYYY-MM-DD)"]):
+        dcl.cell(row=base + j, column=1, value=label).font = S["bold"]
+        dcl.cell(row=base + j, column=2).fill = S["vendor"]
+    dcl.column_dimensions["A"].width = 110
+    dcl.column_dimensions["B"].width = 45
     g = wb.create_sheet("Glossary")
     write_table(g, ["Term", "Meaning"], [
         ["Independent assurance", "A report or certificate from an independent auditor, e.g. SOC 2 Type II or ISO/IEC 27001:2022"],
@@ -296,8 +430,63 @@ def questionnaire(plan_path, bank, extra, out):
     out = out or os.path.join(os.path.dirname(os.path.abspath(plan_path)),
                               "questionnaire-%s-%s.xlsx" % (re.sub(r"\W+", "-", vendor).strip("-").lower(),
                                                             dt.date.today().isoformat()))
+    ensure_parent(out)
     wb.save(out)
-    print("Wrote %s (%d questions)" % (out, count))
+    print("Wrote %s (%d questions%s)" % (out, count, ", %d pre-filled" % len(pre) if pre else ""))
+
+
+# ---------------------------------------------------------------- intake
+def intake(vendor, form, out):
+    if not os.path.exists(form):
+        die("intake form template not found: %s" % form)
+    S, openpyxl = styles()
+    section, intro, rows = None, [], []
+    with open(form, encoding="utf-8") as f:
+        for line in f:
+            t = line.rstrip("\n")
+            if t.startswith("## "):
+                section = t[3:].strip()
+                continue
+            if t.startswith("# "):
+                continue
+            if t.startswith("|"):
+                cells = [c.strip() for c in t.strip().strip("|").split("|")]
+                if not cells or set("".join(cells)) <= set("-: ") or cells[0] in ("ID", "Field"):
+                    continue
+                if len(cells) >= 3:
+                    rows.append([section, cells[0], cells[1], ""])
+                else:
+                    rows.append([section, "", cells[0], ""])
+            elif section is None and t.strip() and not t.startswith("Save the filled form"):
+                intro.append(re.sub(r"[`*]", "", t.strip()))
+    if not rows:
+        die("no questions found in %s" % form)
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Instructions"
+    lines = [("Third-party intake form — %s" % vendor, S["title"]),
+             ("Prepared: %s" % dt.date.today().isoformat(), None), ("", None)] + [(t, None) for t in intro] + [
+             ("", None), ("Answer every row on the 'Intake' tab (yellow column). One form per engagement.", None),
+             ("Return this file to the TPRM team. Do not include passwords, keys or real personal data.", None)]
+    for i, (t, font) in enumerate(lines, start=1):
+        c = ws.cell(row=i, column=1, value=t)
+        c.alignment = S["wrap"]
+        if font:
+            c.font = font
+    ws.column_dimensions["A"].width = 120
+    w = wb.create_sheet("Intake")
+    write_table(w, ["Section", "ID", "Question", "Answer"], rows, [28, 7, 80, 60], S=S, fills={"Answer": S["vendor"]})
+    so = wb.create_sheet("Completed by")
+    for j, label in enumerate(["Vendor", "Engagement", "Completed by (name, role, team)", "Date (YYYY-MM-DD)"], start=1):
+        so.cell(row=j, column=1, value=label).font = S["bold"]
+        so.cell(row=j, column=2, value=vendor if j == 1 else None).fill = S["vendor"]
+    so.column_dimensions["A"].width = 35
+    so.column_dimensions["B"].width = 60
+    slug = re.sub(r"\W+", "-", vendor).strip("-").lower()
+    out = out or "intake-form-%s-%s.xlsx" % (slug, dt.date.today().isoformat())
+    ensure_parent(out)
+    wb.save(out)
+    print("Wrote %s (%d questions)" % (out, len(rows)))
 
 
 # ---------------------------------------------------------------- workbook
@@ -347,7 +536,7 @@ def workbook(result_path, bank, extra, out):
             colour_by_value(w, w.cell(row=1, column=idx).column_letter, S)
         return w
 
-    sheet("Profile and tier", ["Engagement", "Factor", "Rating", "Basis", "Status", "Unverified - owner"],
+    sheet("Profile and tier", ["Engagement", "Factor", "Rating", "Basis", "Answer status", "Unverified - owner"],
           [[f.get("engagement"), f.get("id"), f.get("rating"), f.get("basis"), f.get("status"), f.get("unverified_owner")]
            for f in rec.get("factors") or []], [12, 10, 12, 60, 14, 25], ["Rating"])
     sheet("Tier history", ["Date", "Tier", "Reason", "Confirmed by", "Policy version"],
@@ -365,13 +554,13 @@ def workbook(result_path, bank, extra, out):
                            cnt("Satisfactory"), cnt("Partly satisfactory"), cnt("Not satisfactory"), cnt("N/A")])
     sheet("Scoping", ["Domain", "Name", "Applicability", "Reason", "Questions", "Satisfactory", "Partly",
                       "Not satisfactory", "N/A"], scope_rows, [8, 34, 13, 50, 10, 12, 9, 15, 7])
-    sheet("Evidence", ["E#", "Path", "Type", "Issuer", "Date", "Period end", "Expires", "Scope OK", "Status"],
+    sheet("Evidence", ["E#", "Path", "Type", "Issuer", "Date", "Period end", "Expires", "Scope OK", "Evidence status"],
           [[e.get("id"), e.get("path"), e.get("type"), e.get("issuer"), e.get("date"), e.get("period_end"),
             e.get("expires"), e.get("scope_ok"), e.get("status")] for e in rec.get("evidence") or []],
-          [7, 40, 20, 20, 12, 12, 12, 10, 14], ["Status"])
-    sheet("Documents", ["DOC#", "Policy area", "Document", "Version", "Last reviewed", "Status"],
+          [7, 40, 20, 20, 12, 12, 12, 10, 16], ["Evidence status"])
+    sheet("Documents", ["DOC#", "Policy area", "Document", "Version", "Last reviewed", "Evidence status"],
           [[d.get("id"), d.get("area"), d.get("title"), d.get("version"), d.get("last_reviewed"), d.get("status")]
-           for d in rec.get("documents") or []], [8, 30, 40, 10, 14, 14], ["Status"])
+           for d in rec.get("documents") or []], [8, 30, 40, 10, 14, 16], ["Evidence status"])
     sheet("Screening", ["Check", "Status", "Detail", "Evidence"],
           [[s.get("check"), s.get("status"), s.get("detail"), s.get("evidence")] for s in rec.get("screening") or []],
           [28, 16, 70, 20], ["Status"])
@@ -430,6 +619,7 @@ def workbook(result_path, bank, extra, out):
     vendor_slug = re.sub(r"\W+", "-", vendor).strip("-").lower()
     out = out or os.path.join(os.path.dirname(os.path.abspath(result_path)),
                               "assessment-%s-%s.xlsx" % (vendor_slug, dt.date.today().isoformat()))
+    ensure_parent(out)
     wb.save(out)
     print("Wrote " + out)
 
@@ -468,6 +658,7 @@ def register(src, out):
     write_table(ws, header, rows, widths, S=S)
     out = out or os.path.join(src if os.path.isdir(src) else os.path.dirname(os.path.abspath(src)),
                               "register-%s.xlsx" % dt.date.today().isoformat())
+    ensure_parent(out)
     wb.save(out)
     print("Wrote %s (%d vendors)" % (out, len(rows)))
 
@@ -479,14 +670,20 @@ def main():
     for name in ("questionnaire", "workbook"):
         s = sub.add_parser(name); s.add_argument("file"); s.add_argument("--out")
         s.add_argument("--bank", default=DEFAULT_BANK); s.add_argument("--extra", default=DEFAULT_EXTRA)
+        if name == "questionnaire":
+            s.add_argument("--prefill", help="saved prefill message (adds the 'Pre-filled by us' column)")
     r = sub.add_parser("register"); r.add_argument("file"); r.add_argument("--out")
+    i = sub.add_parser("intake"); i.add_argument("--vendor", required=True); i.add_argument("--out")
+    i.add_argument("--form", default=INTAKE_FORM)
     a = p.parse_args()
+    if a.cmd == "intake":
+        return intake(a.vendor, a.form, a.out)
     if not os.path.exists(a.file):
         die("not found: " + a.file)
     if a.cmd == "convert":
         convert(a.file, a.out)
     elif a.cmd == "questionnaire":
-        questionnaire(a.file, a.bank, a.extra, a.out)
+        questionnaire(a.file, a.bank, a.extra, a.out, a.prefill)
     elif a.cmd == "workbook":
         workbook(a.file, a.bank, a.extra, a.out)
     else:

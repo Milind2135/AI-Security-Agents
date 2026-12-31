@@ -10,6 +10,26 @@ Every agent is **analysis-only**, **vendor-neutral** and **evidence-first**: eac
 
 ---
 
+## Agents at a glance
+
+| Area | Agent | Version |
+|---|---|---|
+| Vulnerability team | [vulnerability-response-manager](.github/agents/vulnerability-response-manager.agent.md) (lead) | 1.1 |
+| | [vm-triage](.github/agents/vm-triage.agent.md) | 5.6 |
+| | [vulnerability-exposure-analyst](.github/agents/vulnerability-exposure-analyst.agent.md) | 1.7 |
+| | [vulnerability-remediation-engineer](.github/agents/vulnerability-remediation-engineer.agent.md) | 1.0 |
+| Security operations | [soc-analyst](.github/agents/soc-analyst.agent.md) | 3.6 |
+| | [cloud-security-analyst](.github/agents/cloud-security-analyst.agent.md) | 2.2 |
+| | [threat-intel-analyst](.github/agents/threat-intel-analyst.agent.md) | 3.1 |
+| Design and governance | [threat-modeler](.github/agents/threat-modeler.agent.md) | 1.7 |
+| | [third-party-risk-analyst](.github/agents/third-party-risk-analyst.agent.md) | 1.1 |
+| | [ai-security-auditor](.github/agents/ai-security-auditor.agent.md) | 1.1 |
+| Router | [team-manager](.github/agents/team-manager.agent.md) | 2.2 |
+
+![The agent team: team-manager on top, with the vulnerability team, security operations, and design and governance agents below](docs/images/agent-team.svg)
+
+---
+
 ## The agents
 
 | Agent | What it does | You give it | You get back |
@@ -22,49 +42,35 @@ Every agent is **analysis-only**, **vendor-neutral** and **evidence-first**: eac
 | **[cloud-security-analyst](.github/agents/cloud-security-analyst.agent.md)** | Finds real attack paths in cloud IaC, IAM and CSPM data, and triages cloud alerts by correlating them with audit logs. [How to use →](docs/guides/cloud-security-analyst.md) | IaC, IAM policies, CSPM exports — or a cloud alert + audit events | Ranked attack paths, or an alert disposition |
 | **[threat-modeler](.github/agents/threat-modeler.agent.md)** | Builds an evidence-based threat model from code and design documents: a data-flow diagram reviewed by a human, STRIDE threats, validation of existing controls and prioritised risks. [How to use →](docs/guides/threat-modeler.md) | Repo paths, design docs, diagrams | Data-flow diagram, threat register, prioritised controls |
 | **[threat-intel-analyst](.github/agents/threat-intel-analyst.agent.md)** | Profiles a threat actor, campaign or indicator set from public sources: ATT&CK techniques, IOCs, attribution with competing hypotheses, published detection rules and STIX-style output. [How to use →](docs/guides/threat-intel-analyst.md) | An actor, campaign or indicator set | Intelligence brief + STIX-style JSON |
-| **[third-party-risk-analyst](.github/agents/third-party-risk-analyst.agent.md)** | Assesses a vendor across its whole life: tiers it by **inherent risk × criticality**, says which documents and questions to ask for, checks the vendor's answers against evidence (SOC 2, certificates, tests, screening, contract), finds gaps, and prepares a **decision pack** for a named approver; then reassessments, portfolio priorities and exit checks. Rule packs for EU, UK, US and India plus a baseline for non-financial companies; follows your company TPRM policy file. [How to use →](docs/guides/third-party-risk-analyst.md) | A business-owner intake form, then the vendor's questionnaire (Excel, converted) and documents | Plan (tier, scope, document list) → review rounds with follow-up questions → decision pack, plus Excel questionnaire and assessment workbook |
+| **[third-party-risk-analyst](.github/agents/third-party-risk-analyst.agent.md)** | Assesses a vendor across its whole life: tiers it by **inherent risk × criticality**, says which documents and questions to ask for, checks the vendor's answers against evidence (SOC 2, certificates, tests, screening, contract), finds gaps, and prepares a **decision pack** for a named approver; then reassessments, portfolio priorities and exit checks. Rule packs for EU, UK, US and India plus a baseline for non-financial companies; follows your company TPRM policy file. [How to use →](docs/guides/third-party-risk-analyst.md) | A business-owner intake form, website test reports you save by hand, the vendor's documents, then the returned questionnaire (Excel, converted) | Plan (tier, scope, documents and website tests) → questionnaire pre-filled from documents and tests for the vendor to confirm or correct → review rounds with follow-up questions → decision pack, plus Excel questionnaire and assessment workbook |
 | **[ai-security-auditor](.github/agents/ai-security-auditor.agent.md)** | Internal audit or readiness review of one AI system you **build** (own model, LLM app, RAG chatbot, agent) or **buy** (copilot, chat assistant, vendor AI) — security **and** responsible AI — against **ISO/IEC 42001, NIST AI RMF, ISO/IEC 27090 and ISO/IEC 27001**, with **OWASP LLM / Agentic Top 10** test coverage and regional packs when they apply (India: CERT-In, DPDP, RBI, SEBI; EU AI Act): risk tier, audit programme, working papers, findings, management responses, maturity and a proposed opinion. Never attacks the live system. [How to use →](docs/guides/ai-security-auditor.md) | An AI system intake form and a folder of the system's documents, settings exports, logs and authorised test results | Plan (tier, scope, test steps, evidence list) → draft report → final report (8 parts) or readiness report, plus an Excel audit workbook |
 | **[team-manager](.github/agents/team-manager.agent.md)** | Routes a security request to the right agents or human teams in a safe order (all vulnerability work goes to vulnerability-response-manager), then merges their reports into one summary where every conclusion names its source. [How to use →](docs/guides/team-manager.md) | A security request (and, later, the specialists' reports) | Routed plan, then one combined summary |
 
-### How they fit together
+### How the agents work together
 
-```mermaid
-flowchart LR
-    R([Security request]) --> TM[team-manager<br/>route & sequence]
-    TM -. CVE facts only .-> VT[vm-triage<br/>public CVE intel]
-    VT -- JSON handoff --> VH[vulnerability-exposure-analyst<br/>am I affected?]
-    TM --> VM[vulnerability-response-manager<br/>lead the case]
-    VM -. plans .-> VT
-    VH -- JSON handoff --> VR[vulnerability-remediation-engineer<br/>fixed & proven?]
-    VR -- record --> VM
-    TM --> SOC[soc-analyst<br/>alert triage & hunts]
-    VH -. affected & exposed .-> SOC
-    TI -. hunt ideas .-> SOC
-    TM --> CSA[cloud-security-analyst<br/>attack paths]
-    TM --> THM[threat-modeler<br/>design review]
-    TM --> TI[threat-intel-analyst<br/>actor / campaign]
-    TM --> TPR[third-party-risk-analyst<br/>vendor risk]
-    TM --> AIA[ai-security-auditor<br/>AI audit]
-    AIA -. AI vendors .-> TPR
-    TI -. vendor breach news .-> TPR
-    TI -. related CVEs .-> VT
-    VR -. exploited & still open .-> SOC
-    VH & VR & SOC & CSA & THM & TI & TPR & AIA -- reports --> TM
-    TM --> S([One evidence-traced summary])
-```
+You can talk to any agent directly, or start with **team-manager**, which decides who does what and in which order. Agents never call each other: each one ends its report with a **JSON handoff block**, and you (or the Claude Code main session) pass it to the next agent. Every step that needs a human decision pauses and waits.
 
-Each specialist ends its report with a machine-readable JSON block, so another agent can pick up the work without re-researching it.
+![How the agents work together: team-manager and vulnerability-response-manager as two hubs with the specialists around them](docs/images/agent-workflow.svg)
+
+**Solid arrows** are handoffs or reports. **Dotted yellow arrows** are suggested follow-ups that a person decides to start. **Dashed arrow**: routing that team-manager does not do yet.
+
+#### Example 1: a critical CVE in software you run
+1. You ask **team-manager**: "CVE-2021-44228 — are we affected?" It sends all vulnerability work to **vulnerability-response-manager** as one step.
+2. The **response manager** opens a case, classifies it Emergency or Standard from your policy, and gives a plan with a ready prompt line for each step.
+3. **vm-triage** gathers the public facts (KEV, EPSS, exploits, fixes) and ends with a JSON handoff.
+4. **vulnerability-exposure-analyst** takes that JSON plus your inventory and decides, asset by asset, what is affected and exposed, with owners and due dates.
+5. **vulnerability-remediation-engineer** tracks the fixes and proves them from later scans.
+6. Exposed assets that are still open go to **soc-analyst** for a hunt ("has anyone exploited this already?").
+7. The response manager checks every report against your policy, flags conflicts and SLA breaches, and writes the sitrep. **team-manager** combines everything into one summary where each conclusion names its source.
+
+#### Example 2: buying an AI tool
+1. **third-party-risk-analyst** assesses the vendor: tier, documents, AI questions (data use, model changes, red flags) and a decision pack for the approver.
+2. Its record is passed to **ai-security-auditor** (`tprm:`), which reuses the vendor answers and audits *your* use of the tool: settings, data access, logging, human oversight and authorised test results.
+3. Gaps go back to the system owner as findings; open vendor questions go back to TPRM.
+
+> team-manager does not route to ai-security-auditor yet; start the auditor directly until team-manager is updated.
 
 ---
-
-## In testing (not merged yet)
-
-These agents are built and being tested on separate branches. They are **not on main yet**, so the table above doesn't include them. Use them only for testing (switch to the branch with `git checkout <branch>`, then reload VS Code).
-
-| Agent | Branch | What it is | Status |
-|---|---|---|---|
-| **[third-party-risk-analyst 1.1](https://github.com/Milind2135/AI-Security-Agents/blob/tprm-v1.1/.github/agents/third-party-risk-analyst.agent.md)** | [`tprm-v1.1`](https://github.com/Milind2135/AI-Security-Agents/tree/tprm-v1.1) | Documents and public website tests first, then a questionnaire pre-filled with sources for the vendor to confirm or correct; intake form as Excel; vendor declaration | Testing |
-| **[ai-security-auditor 1.1](https://github.com/Milind2135/AI-Security-Agents/blob/ai-auditor/.github/agents/ai-security-auditor.agent.md)** (new) | [`ai-auditor`](https://github.com/Milind2135/AI-Security-Agents/tree/ai-auditor) | Security and responsible-AI audits of AI systems against international standards (ISO/IEC 42001, NIST AI RMF, ISO/IEC 27090) with OWASP LLM / Agentic Top 10 test coverage, plus India and EU AI Act packs when they apply: audit plan, draft report, management responses, final report with proposed opinion | Testing |
 
 ## Guardrails
 
@@ -141,7 +147,7 @@ Nothing needs to be installed for the agents themselves: you only need one of th
 | soc-analyst | Triage: alert JSON, log excerpts (JSON, CSV, text), email headers or `.eml`, EDR process tree; optional context notes. Hunt: a hypothesis or an upstream report (JSON, e.g. from threat-intel-analyst), a data-sources note and a context note, then query results (CSV/JSON) | Optional | Lookups of public IPs and domains only; hunt queries are run by you in your SIEM, data lake or (with approval) on endpoints |
 | cloud-security-analyst | **Posture:** IaC (Terraform, CloudFormation, Bicep/ARM, Kubernetes, Helm), CSPM or scanner exports (CSV/JSON), IAM policy JSON. **Triage:** cloud alert JSON plus audit events (CloudTrail, Azure Activity, GCP Audit Logs) | Optional | Public references; analysis uses the supplied files |
 | threat-modeler | A folder of system material: design documents (PDF, Markdown, text), diagrams (PNG, JPG), source code, IaC, API specs (OpenAPI/YAML/JSON), pipeline files; optional filled intake form (Markdown) | Optional | Framework references; analysis uses the supplied code and documents |
-| third-party-risk-analyst | Business-owner intake or change form (Markdown), vendor documents (PDF, Markdown, text), vendor questionnaires converted from Excel with `tools/tprm/tprm.py convert`, screening results, contract draft; optional company policy file and vendor list (CSV) | Optional | Public regulator and standards pages only; never vendor documents or names (registry lookups only with `public_lookups: on`). Excel outputs need Python with `openpyxl` |
+| third-party-risk-analyst | Business-owner intake or change form (Markdown), vendor documents (PDF, Markdown, text), vendor questionnaires converted from Excel with `tools/tprm/tprm.py convert`, screening results, contract draft; optional company policy file and vendor list (CSV) | Optional | Public regulator and standards pages only; never vendor documents or names (registry lookups only with `public_lookups: on`). Website test reports (Internet.nl, MECSA, SSL Labs) you run by hand and save as PDF, screenshot or pasted text, together with the vendor's documents, pre-fill the questionnaire. Excel outputs need Python with `openpyxl` |
 | ai-security-auditor | AI system intake form (Markdown), the system's documents (PDF, Markdown, text), settings exports and test results (CSV/Excel converted with `tools/tprm/tprm.py convert`), management responses | Optional | Public regulator and standards pages only; never system material, prompts or logs; never calls the AI system. Excel needs Python with `openpyxl` |
 | team-manager | A request in plain words with file paths; optional agent reports or their JSON to combine | None | Reads only the request and the reports you give it |
 
@@ -292,12 +298,12 @@ Each agent has **golden tests** in [`tests/<agent>/`](tests) — scenarios, expe
 ## Repository layout
 
 ```text
-.github/agents/     The nine agent instruction files (single source of truth; Copilot loads these)
+.github/agents/     The agent instruction files (single source of truth; Copilot loads these)
 .claude/agents/     Claude Code entry points (read-only tools)
 .codex/agents/      OpenAI Codex entry points
 AGENTS.md           Shared rules every agent follows
-docs/               Agent template, per-agent changelogs, Copilot setup, step-by-step guides (docs/guides/), threat-modeler intake form
-templates/tprm/     Third-party risk forms: intake, change, policy template, vendor question bank
+docs/               Agent template, per-agent changelogs, Copilot setup, step-by-step guides (docs/guides/), README diagrams (docs/images/), threat-modeler intake form
+templates/tprm/     Third-party risk forms: intake, change, policy template, vendor question bank, website report, vendor declaration
 templates/ai-audit/ AI audit forms: AI system intake, management responses, evidence guide, audit programme
 tests/              Golden tests, fixtures and baseline reports
 tools/              threat-modeler-export: turns a threat-model report into diagram, spreadsheet and JSON files
