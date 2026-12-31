@@ -536,7 +536,7 @@ def workbook(result_path, bank, extra, out):
             colour_by_value(w, w.cell(row=1, column=idx).column_letter, S)
         return w
 
-    sheet("Profile and tier", ["Engagement", "Factor", "Rating", "Basis", "Status", "Unverified - owner"],
+    sheet("Profile and tier", ["Engagement", "Factor", "Rating", "Basis", "Answer status", "Unverified - owner"],
           [[f.get("engagement"), f.get("id"), f.get("rating"), f.get("basis"), f.get("status"), f.get("unverified_owner")]
            for f in rec.get("factors") or []], [12, 10, 12, 60, 14, 25], ["Rating"])
     sheet("Tier history", ["Date", "Tier", "Reason", "Confirmed by", "Policy version"],

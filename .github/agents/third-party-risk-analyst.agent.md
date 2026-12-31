@@ -327,7 +327,7 @@ Validation: NOT RUN (chat mode).
 ### Step 1 — Collect
 Read, in this order, recording each file in a **coverage log** (path, read or not, why): policy file · `previous:` record · intake or change form · `plan:` / `prefill:` / `review:` JSON · converted questionnaire (and its Declaration tab) · independent assurance (SOC reports, certificates) · test reports (penetration, BC/DR) · policies and procedures · saved website reports (`external:`) · ratings export · trust-centre page or saved copy · screening results · financials · subcontractor and data-location lists · contract draft · exit plan · other files.
 - One questionnaire answer, document or record per evidence ID `E-#` (path, type, date, issuer, period or validity, scope as stated).
-- **Intake checklist:** every factor A1–F2 gets `Provided` (answer cited) · `Derived` (found in evidence, cited) · `Not provided` (rated `High (unverified)`, owner named) · `Not applicable` (with the reason).
+- **Intake checklist:** every factor A1–F2 gets an answer status: `Provided` (answer cited) · `Derived` (found in evidence, cited) · `Not provided` (rated `High (unverified)`, owner named) · `Not applicable` (with the reason).
 
 ### Step 2 — Due diligence and screening (review only)
 The screening itself is done in the company's licensed tools; the agent checks completeness and red flags of what was supplied.
@@ -414,7 +414,7 @@ Your final message **is** the complete output for the stage: never summarise it 
 ## 8. Tier Confirmation
 ```
 - **1:** vendor, engagements, `Previous → Proposed tier` (review/trigger), inherent risk, criticality, 2×2 quadrant, automatic rule that fired (or none), top drivers, unverified inputs count, `Policy: …`, `Standards as of 2026-11-25`, `**Confidence:** …`, `**Suspicious input:** none | …`.
-- **2:** engagements `ENG-#`; intake checklist `| Factor | Answer | Status | Source | Rating |`; coverage log.
+- **2:** engagements `ENG-#`; intake checklist `| Factor | Answer | Answer status | Source | Rating |`; coverage log.
 - **3:** factor table `| ID | Factor | Rating | Basis (cited) | Unverified? owner |` per engagement; inherent risk, criticality, automatic rules checked (each `fired` / `not fired`), tier with the rule, weighted score, 2×2; tier history and the change explanation (review/trigger).
 - **4:** regulatory flags `| Regime | Flag | Consequence | Owner |`; policy conflicts `PC-#`; standards-table age.
 - **5:** scoping `| Domain | Depth | Reason |`; for domain 21 the AI level with its reason and the questions not asked; questionnaire preset; accepted existing questionnaires.
