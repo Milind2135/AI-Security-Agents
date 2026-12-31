@@ -5,6 +5,8 @@ Eight specialist AI agents for core security-operations work — CVE research, e
 Every agent is **analysis-only**, **vendor-neutral** and **evidence-first**: each conclusion cites its source, separates facts from inferences, and states its confidence. One instruction file per agent runs in both **Claude Code** and **GitHub Copilot** (VS Code).
 
 > Built and maintained by **Milind V. Chavan** as a personal project. Shared as a portfolio piece; issues and suggestions are welcome, but support is not guaranteed.
+>
+> Built with AI coding assistance (Claude Code). Requirements, agent design, guardrails, testing and review by Milind.
 
 ---
 
