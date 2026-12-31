@@ -153,6 +153,7 @@ def tracker(src, out):
            for x in rec.get("log") or []], [18, 26, 50, 40, 20])
 
     out = out or "remediation-tracker-%s.xlsx" % (rec.get("as_of") or dt.date.today().isoformat())
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     wb.save(out)
     print("Wrote %s (%d findings)" % (out, len(f)))
 
