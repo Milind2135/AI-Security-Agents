@@ -52,6 +52,36 @@ Each specialist ends its report with a machine-readable JSON block, so another a
 
 ---
 
+## In testing (not merged yet)
+
+These agents are built and being tested on separate branches. They are **not on main yet**, so the table above doesn't include them. Use them only for testing (switch to the branch with `git checkout <branch>`, then reload VS Code).
+
+### Vulnerability response team (branch [`vuln-team`](https://github.com/Milind2135/AI-Security-Agents/tree/vuln-team))
+Four agents that work as one team, led by a response manager:
+
+```mermaid
+flowchart LR
+    VM[vulnerability-response-manager<br/>lead: case, plan, policy, sitreps] -. plans .-> VT
+    VT[vm-triage 5.6<br/>what is the CVE?] -- JSON --> VE[vulnerability-exposure-analyst 1.7<br/>are we affected? owner? due date?]
+    VE -- JSON --> VR[vulnerability-remediation-engineer 1.0<br/>fixed and proven? exceptions?]
+    VR -- record --> VM
+```
+
+| Agent | What changes or is new | Status |
+|---|---|---|
+| **[vm-triage 5.6](https://github.com/Milind2135/AI-Security-Agents/blob/vuln-team/.github/agents/vm-triage.agent.md)** | NVD analysis status, exploit maturity (proof of concept to exploited in the wild), Linux distribution fixes, CVSS v4.0 | Built |
+| **[vulnerability-exposure-analyst 1.7](https://github.com/Milind2135/AI-Security-Agents/blob/vuln-team/.github/agents/vulnerability-exposure-analyst.agent.md)** | **New name for vulnerability-hunt.** Adds owners, SLA due dates from your policy, fix groups with runbook outlines | Tested ✅ |
+| **[vulnerability-remediation-engineer 1.0](https://github.com/Milind2135/AI-Security-Agents/blob/vuln-team/.github/agents/vulnerability-remediation-engineer.agent.md)** (new) | Proves fixes from scans (fixed only when a later scan covered the asset and no longer finds it), reads owner replies, drafts follow-ups, reviews exceptions, end-of-life plans, KPIs, Excel tracker | Tested ✅ |
+| **[vulnerability-response-manager 1.0](https://github.com/Milind2135/AI-Security-Agents/blob/vuln-team/.github/agents/vulnerability-response-manager.agent.md)** (new) | Team lead: opens a case, classifies Emergency or Standard from your policy, plans the specialists' steps, shows policy conflicts, workstreams per team, escalations, CISO sitreps, closure review | Testing |
+
+Shared policy template: [`templates/vuln-response/policy-template.md`](https://github.com/Milind2135/AI-Security-Agents/blob/vuln-team/templates/vuln-response/policy-template.md). After the merge, team-manager will send vulnerability work to the response manager.
+
+### Other agents in testing
+| Agent | Branch | What it is | Status |
+|---|---|---|---|
+| **[third-party-risk-analyst 1.1](https://github.com/Milind2135/AI-Security-Agents/blob/tprm-v1.1/.github/agents/third-party-risk-analyst.agent.md)** | [`tprm-v1.1`](https://github.com/Milind2135/AI-Security-Agents/tree/tprm-v1.1) | Documents and public website tests first, then a questionnaire pre-filled with sources for the vendor to confirm or correct; intake form as Excel; vendor declaration | Testing |
+| **[ai-security-auditor 1.0](https://github.com/Milind2135/AI-Security-Agents/blob/ai-auditor/.github/agents/ai-security-auditor.agent.md)** (new) | [`ai-auditor`](https://github.com/Milind2135/AI-Security-Agents/tree/ai-auditor) | Cyber and information security audits of AI systems against Indian rules and guidelines (CERT-In AI security audit guidelines): audit plan, draft report, management responses, final report with proposed opinion | Testing |
+
 ## Guardrails
 
 These rules are built into every agent file (see [`AGENTS.md`](AGENTS.md) for the shared set):
