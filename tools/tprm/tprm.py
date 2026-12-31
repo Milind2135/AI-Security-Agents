@@ -319,7 +319,7 @@ def questionnaire(plan_path, bank, extra, out, prefill_path=None):
             rest = re.sub(r"\s+not received$", "", raw.split("—", 1)[1].strip(), flags=re.I)
             return "Received — still needed: %s" % rest
         return "Received — thank you"
-    write_table(ev, ["#", "Document requested", "Why we need it", "Answers questions", "Validity", "Status",
+    write_table(ev, ["#", "Document requested", "Why we need it", "Answers questions", "Validity", "Evidence status",
                      "Your document name", "Version", "Date / period", "File reference", "Comments"],
                 [[i, r.get("document"), r.get("why"), r.get("questions") or "", r.get("validity"), req_status(r),
                   "", "", "", "", ""] for i, r in enumerate(reqs, start=1)]
@@ -554,13 +554,13 @@ def workbook(result_path, bank, extra, out):
                            cnt("Satisfactory"), cnt("Partly satisfactory"), cnt("Not satisfactory"), cnt("N/A")])
     sheet("Scoping", ["Domain", "Name", "Applicability", "Reason", "Questions", "Satisfactory", "Partly",
                       "Not satisfactory", "N/A"], scope_rows, [8, 34, 13, 50, 10, 12, 9, 15, 7])
-    sheet("Evidence", ["E#", "Path", "Type", "Issuer", "Date", "Period end", "Expires", "Scope OK", "Status"],
+    sheet("Evidence", ["E#", "Path", "Type", "Issuer", "Date", "Period end", "Expires", "Scope OK", "Evidence status"],
           [[e.get("id"), e.get("path"), e.get("type"), e.get("issuer"), e.get("date"), e.get("period_end"),
             e.get("expires"), e.get("scope_ok"), e.get("status")] for e in rec.get("evidence") or []],
-          [7, 40, 20, 20, 12, 12, 12, 10, 14], ["Status"])
-    sheet("Documents", ["DOC#", "Policy area", "Document", "Version", "Last reviewed", "Status"],
+          [7, 40, 20, 20, 12, 12, 12, 10, 16], ["Evidence status"])
+    sheet("Documents", ["DOC#", "Policy area", "Document", "Version", "Last reviewed", "Evidence status"],
           [[d.get("id"), d.get("area"), d.get("title"), d.get("version"), d.get("last_reviewed"), d.get("status")]
-           for d in rec.get("documents") or []], [8, 30, 40, 10, 14, 14], ["Status"])
+           for d in rec.get("documents") or []], [8, 30, 40, 10, 14, 16], ["Evidence status"])
     sheet("Screening", ["Check", "Status", "Detail", "Evidence"],
           [[s.get("check"), s.get("status"), s.get("detail"), s.get("evidence")] for s in rec.get("screening") or []],
           [28, 16, 70, 20], ["Status"])
