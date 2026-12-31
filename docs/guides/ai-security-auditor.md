@@ -16,6 +16,13 @@ Agent instructions: [`.github/agents/ai-security-auditor.agent.md`](../../.githu
 - It **does:** score the risk tier, choose the audit domains and test steps, review your evidence and authorised test results, write working papers and findings, map management responses, propose a maturity level and an opinion, and track follow-up.
 - It **never:** attacks or prompts the live AI system (that needs an authorised red team), issues the formal audit opinion (the audit lead signs it), or replaces a certification or regulator-recognised audit (an ISO/IEC 42001 certification audit, or the **CERT-In empanelled audit** that the India pack requires for Tier 2–4) — it prepares you for them.
 
+## In short: how to use it
+1. **Choose the job:** `audit` (formal audit with a proposed opinion) · `readiness` (maturity and roadmap, no opinion) · `followup` (were the findings fixed?).
+2. **Give it:** the filled intake form, a folder with the system's documents, your name and role as auditor, and optionally authorised test results, `packs:` (`India`, `EU-AI-Act`) and the TPRM record for a bought AI service.
+3. **Get a plan:** risk tier, what will be checked, the rules used, a document list and a test plan for your red team. Reply `scope: confirm — <name, role>`.
+4. **Get a draft report:** each check marked Effective, Partially effective or Not effective, plus findings. Management answers each finding (`responses:`).
+5. **Get the final report** (8 parts, proposed opinion) and an Excel workbook. The audit lead reviews and signs it; the agent never does.
+
 ## Part 0: One-time setup
 1. Create the folder `docs/ai-audits/<system>/` (e.g. `docs/ai-audits/helpbot/`) and put the system's material in it (policies, minutes, inventory record, model card, AIBOM, RAG source list, system-prompt summary, settings exports, logs, test results, contracts). Put authorised test results in a `tests/` subfolder.
 2. Excel export: `python -m pip install openpyxl` (skip if you did the TPRM or threat-modeler setup).
