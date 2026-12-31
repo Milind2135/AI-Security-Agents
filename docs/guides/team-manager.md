@@ -11,7 +11,7 @@ Agent instructions: [`.github/agents/team-manager.agent.md`](../../.github/agent
 | Use team-manager when… | Example |
 |---|---|
 | You're not sure which agent to use | "We got a strange login alert and the user also reported a phishing email." |
-| A request needs several agents in order | "Are we affected by CVE-2021-44228, and how urgent is it?" (vm-triage, then vulnerability-hunt) |
+| A request touches several areas | "CVE-2021-44228 is being exploited and web01 shows suspicious sign-ins" (vulnerability-response-manager for the CVE, soc-analyst for the alert) |
 | You have several agent reports and need one answer | soc-analyst and threat-intel-analyst reports about the same incident |
 
 For a single, clear job (one alert, one CVE), go straight to that agent.
@@ -20,8 +20,10 @@ For a single, clear job (one alert, one CVE), go straight to that agent.
 
 | Agent | Handles |
 |---|---|
-| [vm-triage](vm-triage.md) | Public facts about one CVE |
-| [vulnerability-hunt](vulnerability-hunt.md) | Whether a CVE affects **your** assets (needs vm-triage's JSON + an inventory) |
+| [vulnerability-response-manager](vulnerability-response-manager.md) | **All vulnerability work** ("are we affected?", advisories, zero-days, scanner batches, remediation status). It leads its own team — [vm-triage](vm-triage.md), [vulnerability-exposure-analyst](vulnerability-exposure-analyst.md), [vulnerability-remediation-engineer](vulnerability-remediation-engineer.md) — so team-manager sends the whole vulnerability part to it as one step |
+| [vm-triage](vm-triage.md) | Directly only for a facts-only CVE question |
+| [vulnerability-remediation-engineer](vulnerability-remediation-engineer.md) | Directly for a tracking task on your scan exports (proof of fix, follow-ups, exceptions) |
+| [third-party-risk-analyst](third-party-risk-analyst.md) | Vendor and supplier risk: new vendors, reassessments, vendor breaches, exits |
 | [soc-analyst](soc-analyst.md) | One alert, or a small group of related alerts; with `mode: hunt`, hunting in your own logs ("were we breached?", "are other hosts affected?") |
 | [cloud-security-analyst](cloud-security-analyst.md) | Cloud alerts, or cloud posture from IaC and IAM exports |
 | [threat-modeler](threat-modeler.md) | Threat model of one system's design |

@@ -85,7 +85,7 @@ Save the complete cloud-security-analyst report above verbatim to incidents/<cas
 
 - Run scanners or cloud CLIs, change resources or apply fixes
 - Contact anything found in your data
-- Non-cloud alerts → [soc-analyst](soc-analyst.md); is a CVE on our assets → [vulnerability-hunt](vulnerability-hunt.md); one application's design → [threat-modeler](threat-modeler.md)
+- Non-cloud alerts → [soc-analyst](soc-analyst.md); is a CVE on our assets → [vulnerability-exposure-analyst](vulnerability-exposure-analyst.md); one application's design → [threat-modeler](threat-modeler.md)
 
 ## In GitHub Copilot
 
