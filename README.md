@@ -1,10 +1,12 @@
 # AI Security Agents
 
-Eight specialist AI agents for core security-operations work — CVE research, exposure assessment, alert triage, cloud attack paths, threat modeling, threat intelligence, third-party (vendor) risk and AI system audits — plus a manager agent that routes requests between them and merges their reports.
+Nine specialist AI agents for core security-operations work — CVE research, exposure assessment, remediation tracking, alert triage, cloud attack paths, threat modeling, threat intelligence, third-party (vendor) risk and AI system audits — plus a vulnerability response manager that leads the three vulnerability agents and a manager agent that routes requests between all of them and merges their reports.
 
 Every agent is **analysis-only**, **vendor-neutral** and **evidence-first**: each conclusion cites its source, separates facts from inferences, and states its confidence. One instruction file per agent runs in both **Claude Code** and **GitHub Copilot** (VS Code).
 
 > Built and maintained by **Milind V. Chavan** as a personal project. Shared as a portfolio piece; issues and suggestions are welcome, but support is not guaranteed.
+>
+> Built with AI coding assistance (Claude Code). Requirements, agent design, guardrails, testing and review by Milind.
 
 ---
 
@@ -13,22 +15,28 @@ Every agent is **analysis-only**, **vendor-neutral** and **evidence-first**: eac
 | Agent | What it does | You give it | You get back |
 |---|---|---|---|
 | **[vm-triage](.github/agents/vm-triage.agent.md)** | Researches one CVE from public sources (KEV, EPSS, CVSS, exploitation, IOCs, detections, fixes) and produces a cited 26-section report. [How to use →](docs/guides/vm-triage.md) | A CVE ID | 26-section report + JSON handoff |
-| **[vulnerability-hunt](.github/agents/vulnerability-hunt.agent.md)** | Takes vm-triage's output plus your inventory and decides, asset by asset, whether you're affected and exposed and how urgently to act, with fix-verification steps and ticket drafts. [How to use →](docs/guides/vulnerability-hunt.md) | vm-triage JSON + SBOM / scanner / CMDB export | Per-asset status, SSVC-style urgency, verification plan, ticket drafts |
-| **[soc-analyst](.github/agents/soc-analyst.agent.md)** | Two jobs: **triages** one security alert (sign-in, endpoint, email, network, CI/CD) and recommends one of seven dispositions; or **hunts** (`mode: hunt`) for threats no alert caught, writing summarising SIEM queries (KQL, ES\|QL, SPL, Sigma; plus CrowdStrike, SentinelOne, Cortex XDR, Google SecOps, QRadar, Sumo Logic, Wazuh, Carbon Black, Datadog, data-lake SQL, osquery, Velociraptor and YARA, marked as unverified syntax) and analysing the exported results. [How to use →](docs/guides/soc-analyst.md) | Triage: an alert + related logs. Hunt: a hypothesis, threat-intel or vulnerability-hunt report, then the query results | Triage: disposition, evidence log, timeline, ATT&CK. Hunt: Found / Not found / Inconclusive with data coverage |
+| **[vulnerability-exposure-analyst](.github/agents/vulnerability-exposure-analyst.agent.md)** | Takes vm-triage's output plus your inventory and decides, asset by asset, whether you're affected and exposed and how urgently to act, with fix-verification steps and ticket drafts. [How to use →](docs/guides/vulnerability-exposure-analyst.md) | vm-triage JSON + SBOM / scanner / CMDB export | Per-asset status, SSVC-style urgency, verification plan, ticket drafts |
+| **[vulnerability-remediation-engineer](.github/agents/vulnerability-remediation-engineer.agent.md)** | Follows fixes after vulnerability-exposure-analyst: proves them from scans (fixed only when a later scan covered the asset and no longer finds it), classifies owner replies, drafts one follow-up per owner on the policy's escalation ladder, reviews exceptions, checks end-of-life plans and reports SLA KPIs. [How to use](docs/guides/vulnerability-remediation-engineer.md) | Scanner exports (CSV/JSON), exposure-analyst JSON, owner replies, exception requests, your policy file | A tracking record with proof-of-fix changes, follow-up drafts, exception recommendations and KPIs, plus an Excel tracker |
+| **[vulnerability-response-manager](.github/agents/vulnerability-response-manager.agent.md)** | Team lead for serious vulnerabilities: opens a case, classifies it Emergency or Standard from your policy, plans which vulnerability agent runs next, checks their results against policy and shows conflicts, organises workstreams by team, escalates SLA breaches, writes situation reports and runs the closure review. [How to use](docs/guides/vulnerability-response-manager.md) | A CVE ID, advisory, scanner batch or finding; later the specialists' reports; your policy and team map | A case plan with prompt lines for each step, conflicts, workstreams, escalation drafts, sitreps and a closure review |
+| **[soc-analyst](.github/agents/soc-analyst.agent.md)** | Two jobs: **triages** one security alert (sign-in, endpoint, email, network, CI/CD) and recommends one of seven dispositions; or **hunts** (`mode: hunt`) for threats no alert caught, writing summarising SIEM queries (KQL, ES\|QL, SPL, Sigma; plus CrowdStrike, SentinelOne, Cortex XDR, Google SecOps, QRadar, Sumo Logic, Wazuh, Carbon Black, Datadog, data-lake SQL, osquery, Velociraptor and YARA, marked as unverified syntax) and analysing the exported results. [How to use →](docs/guides/soc-analyst.md) | Triage: an alert + related logs. Hunt: a hypothesis, threat-intel or vulnerability-exposure-analyst report, then the query results | Triage: disposition, evidence log, timeline, ATT&CK. Hunt: Found / Not found / Inconclusive with data coverage |
 | **[cloud-security-analyst](.github/agents/cloud-security-analyst.agent.md)** | Finds real attack paths in cloud IaC, IAM and CSPM data, and triages cloud alerts by correlating them with audit logs. [How to use →](docs/guides/cloud-security-analyst.md) | IaC, IAM policies, CSPM exports — or a cloud alert + audit events | Ranked attack paths, or an alert disposition |
 | **[threat-modeler](.github/agents/threat-modeler.agent.md)** | Builds an evidence-based threat model from code and design documents: a data-flow diagram reviewed by a human, STRIDE threats, validation of existing controls and prioritised risks. [How to use →](docs/guides/threat-modeler.md) | Repo paths, design docs, diagrams | Data-flow diagram, threat register, prioritised controls |
 | **[threat-intel-analyst](.github/agents/threat-intel-analyst.agent.md)** | Profiles a threat actor, campaign or indicator set from public sources: ATT&CK techniques, IOCs, attribution with competing hypotheses, published detection rules and STIX-style output. [How to use →](docs/guides/threat-intel-analyst.md) | An actor, campaign or indicator set | Intelligence brief + STIX-style JSON |
 | **[third-party-risk-analyst](.github/agents/third-party-risk-analyst.agent.md)** | Assesses a vendor across its whole life: tiers it by **inherent risk × criticality**, says which documents and questions to ask for, checks the vendor's answers against evidence (SOC 2, certificates, tests, screening, contract), finds gaps, and prepares a **decision pack** for a named approver; then reassessments, portfolio priorities and exit checks. Rule packs for EU, UK, US and India plus a baseline for non-financial companies; follows your company TPRM policy file. [How to use →](docs/guides/third-party-risk-analyst.md) | A business-owner intake form, then the vendor's questionnaire (Excel, converted) and documents | Plan (tier, scope, document list) → review rounds with follow-up questions → decision pack, plus Excel questionnaire and assessment workbook |
 | **[ai-security-auditor](.github/agents/ai-security-auditor.agent.md)** | Internal audit or readiness review of one AI system you **build** (own model, LLM app, RAG chatbot, agent) or **buy** (copilot, chat assistant, vendor AI) — security **and** responsible AI — using the **CERT-In AI Security Auditing Guidelines** and Indian rules: risk tier, audit programme, working papers, findings, management responses, maturity and a proposed opinion. Never attacks the live system. [How to use →](docs/guides/ai-security-auditor.md) | An AI system intake form and a folder of the system's documents, settings exports, logs and authorised test results | Plan (tier, scope, test steps, evidence list) → draft report → final report (8 parts) or readiness report, plus an Excel audit workbook |
-| **[team-manager](.github/agents/team-manager.agent.md)** | Routes a security request to the right agents or human teams in a safe order, then merges their reports into one summary where every conclusion names its source. [How to use →](docs/guides/team-manager.md) | A security request (and, later, the specialists' reports) | Routed plan, then one combined summary |
+| **[team-manager](.github/agents/team-manager.agent.md)** | Routes a security request to the right agents or human teams in a safe order (all vulnerability work goes to vulnerability-response-manager), then merges their reports into one summary where every conclusion names its source. [How to use →](docs/guides/team-manager.md) | A security request (and, later, the specialists' reports) | Routed plan, then one combined summary |
 
 ### How they fit together
 
 ```mermaid
 flowchart LR
     R([Security request]) --> TM[team-manager<br/>route & sequence]
-    TM --> VT[vm-triage<br/>public CVE intel]
-    VT -- JSON handoff --> VH[vulnerability-hunt<br/>am I affected?]
+    TM -. CVE facts only .-> VT[vm-triage<br/>public CVE intel]
+    VT -- JSON handoff --> VH[vulnerability-exposure-analyst<br/>am I affected?]
+    TM --> VM[vulnerability-response-manager<br/>lead the case]
+    VM -. plans .-> VT
+    VH -- JSON handoff --> VR[vulnerability-remediation-engineer<br/>fixed & proven?]
+    VR -- record --> VM
     TM --> SOC[soc-analyst<br/>alert triage & hunts]
     VH -. affected & exposed .-> SOC
     TI -. hunt ideas .-> SOC
@@ -40,13 +48,23 @@ flowchart LR
     AIA -. AI vendors .-> TPR
     TI -. vendor breach news .-> TPR
     TI -. related CVEs .-> VT
-    VH & SOC & CSA & THM & TI & TPR & AIA -- reports --> TM
+    VR -. exploited & still open .-> SOC
+    VH & VR & SOC & CSA & THM & TI & TPR & AIA -- reports --> TM
     TM --> S([One evidence-traced summary])
 ```
 
 Each specialist ends its report with a machine-readable JSON block, so another agent can pick up the work without re-researching it.
 
 ---
+
+## In testing (not merged yet)
+
+These agents are built and being tested on separate branches. They are **not on main yet**, so the table above doesn't include them. Use them only for testing (switch to the branch with `git checkout <branch>`, then reload VS Code).
+
+| Agent | Branch | What it is | Status |
+|---|---|---|---|
+| **[third-party-risk-analyst 1.1](https://github.com/Milind2135/AI-Security-Agents/blob/tprm-v1.1/.github/agents/third-party-risk-analyst.agent.md)** | [`tprm-v1.1`](https://github.com/Milind2135/AI-Security-Agents/tree/tprm-v1.1) | Documents and public website tests first, then a questionnaire pre-filled with sources for the vendor to confirm or correct; intake form as Excel; vendor declaration | Testing |
+| **[ai-security-auditor 1.0](https://github.com/Milind2135/AI-Security-Agents/blob/ai-auditor/.github/agents/ai-security-auditor.agent.md)** (new) | [`ai-auditor`](https://github.com/Milind2135/AI-Security-Agents/tree/ai-auditor) | Cyber and information security audits of AI systems against Indian rules and guidelines (CERT-In AI security audit guidelines): audit plan, draft report, management responses, final report with proposed opinion | Testing |
 
 ## Guardrails
 
@@ -117,7 +135,9 @@ Nothing needs to be installed for the agents themselves: you only need one of th
 |---|---|---|---|
 | vm-triage | One CVE ID typed in the prompt (no files) | Required | Fetches public sources (NVD, CISA KEV, FIRST EPSS, vendor advisories) |
 | threat-intel-analyst | A threat-actor or campaign name, or a list of indicators (IPs, domains, hashes, package names) typed in the prompt; optional vm-triage JSON | Required | Public sources only; internal identifiers are never looked up |
-| vulnerability-hunt | vm-triage JSON **plus** an inventory: SBOM (CycloneDX/SPDX JSON), scanner or CMDB export (CSV/JSON), package or image lists; optional exposure lists, firewall/security-group rules, controls notes (CSV, JSON, Markdown), source-code folder | Optional | Vendor advisories for fix details; works from supplied files otherwise |
+| vulnerability-exposure-analyst | vm-triage JSON **plus** an inventory: SBOM (CycloneDX/SPDX JSON), scanner or CMDB export (CSV/JSON), package or image lists; optional exposure lists, firewall/security-group rules, controls notes (CSV, JSON, Markdown), source-code folder | Optional | Vendor advisories for fix details; works from supplied files otherwise |
+| vulnerability-remediation-engineer | Scanner exports (CSV/JSON) with scan scope, vulnerability-exposure-analyst JSON, owner replies (text), exception requests, end-of-life list, policy file; Excel only after conversion | No | Not used — internal data only |
+| vulnerability-response-manager | A CVE ID, advisory (text/file), scanner batch or finding; the other agents' reports (messages or JSON); policy file; team map (CSV) | No | Not used — internal data only |
 | soc-analyst | Triage: alert JSON, log excerpts (JSON, CSV, text), email headers or `.eml`, EDR process tree; optional context notes. Hunt: a hypothesis or an upstream report (JSON, e.g. from threat-intel-analyst), a data-sources note and a context note, then query results (CSV/JSON) | Optional | Lookups of public IPs and domains only; hunt queries are run by you in your SIEM, data lake or (with approval) on endpoints |
 | cloud-security-analyst | **Posture:** IaC (Terraform, CloudFormation, Bicep/ARM, Kubernetes, Helm), CSPM or scanner exports (CSV/JSON), IAM policy JSON. **Triage:** cloud alert JSON plus audit events (CloudTrail, Azure Activity, GCP Audit Logs) | Optional | Public references; analysis uses the supplied files |
 | threat-modeler | A folder of system material: design documents (PDF, Markdown, text), diagrams (PNG, JPG), source code, IaC, API specs (OpenAPI/YAML/JSON), pipeline files; optional filled intake form (Markdown) | Optional | Framework references; analysis uses the supplied code and documents |
@@ -136,7 +156,9 @@ Every example below uses **synthetic data that is already in this repository**. 
 | Agent | Prompt |
 |---|---|
 | vm-triage | `@vm-triage CVE-2021-44228` |
-| vulnerability-hunt | `Use the vulnerability-hunt subagent. handoff: tests/vulnerability-hunt/fixtures/handoff-CVE-2021-44228.json inventory: tests/vulnerability-hunt/fixtures/sbom-2026-11-02.cdx.json` |
+| vulnerability-exposure-analyst | `Use the vulnerability-exposure-analyst subagent. handoff: tests/vulnerability-exposure-analyst/fixtures/handoff-CVE-2021-44228.json inventory: tests/vulnerability-exposure-analyst/fixtures/sbom-2026-11-02.cdx.json` |
+| vulnerability-remediation-engineer | `Use the vulnerability-remediation-engineer subagent. mode: track scans: tests/vulnerability-remediation-engineer/fixtures/scan-2026-12-15.csv, tests/vulnerability-remediation-engineer/fixtures/scope-2026-12-15.csv previous_scans: tests/vulnerability-remediation-engineer/fixtures/scan-2026-12-01.csv replies: tests/vulnerability-remediation-engineer/fixtures/replies.md policy: tests/vulnerability-remediation-engineer/fixtures/policy.md as_of: 2026-12-16` |
+| vulnerability-response-manager | `Use the vulnerability-response-manager subagent. mode: open event: tests/vulnerability-response-manager/fixtures/advisory-example-cert.md reports: tests/vulnerability-exposure-analyst/fixtures/handoff-CVE-2021-44228-v5.6.json policy: tests/vulnerability-remediation-engineer/fixtures/policy.md as_of: 2026-12-16 08:00` |
 | soc-analyst | `Use the soc-analyst subagent. alert: tests/soc-analyst/fixtures/01-auth-signin.json` |
 | soc-analyst (hunt) | `Use the soc-analyst subagent. mode: hunt plan: tests/soc-analyst/fixtures/hunt-01/hunt-plan.json results: tests/soc-analyst/fixtures/hunt-01/Q1.csv tests/soc-analyst/fixtures/hunt-01/Q2.csv tests/soc-analyst/fixtures/hunt-01/Q3.csv tests/soc-analyst/fixtures/hunt-01/Q4.csv coverage: Q1, Q2 and Q4 covered 112 of 120 hosts; Q3 covered the whole GitHub org` |
 | cloud-security-analyst | `Use the cloud-security-analyst subagent. mode: triage alert: tests/cloud-security-analyst/fixtures/t1-credential-theft/` |
@@ -155,7 +177,9 @@ Each agent has a short guide: what to give it, the exact prompts, what comes bac
 | Agent | Guide |
 |---|---|
 | vm-triage | [docs/guides/vm-triage.md](docs/guides/vm-triage.md): one CVE in, public intelligence report out |
-| vulnerability-hunt | [docs/guides/vulnerability-hunt.md](docs/guides/vulnerability-hunt.md): vm-triage output + your inventory, then the status and urgency per asset |
+| vulnerability-exposure-analyst | [docs/guides/vulnerability-exposure-analyst.md](docs/guides/vulnerability-exposure-analyst.md): vm-triage output + your inventory, then the status and urgency per asset |
+| vulnerability-remediation-engineer | [docs/guides/vulnerability-remediation-engineer.md](docs/guides/vulnerability-remediation-engineer.md): proof of fix, owner follow-ups, exceptions, end-of-life plans and KPIs |
+| vulnerability-response-manager | [docs/guides/vulnerability-response-manager.md](docs/guides/vulnerability-response-manager.md): open a case, run the plan, sitreps and closure |
 | soc-analyst | [docs/guides/soc-analyst.md](docs/guides/soc-analyst.md): triage one alert (plus context), then a disposition; or hunt: plan queries (SIEM, EDR, data lake, osquery…), run them, get Found / Not found / Inconclusive; includes hunting from a threat-intel brief |
 | cloud-security-analyst | [docs/guides/cloud-security-analyst.md](docs/guides/cloud-security-analyst.md): posture (attack paths) or triage (cloud alert), with export commands |
 | threat-modeler | **[docs/guides/threat-modeler.md](docs/guides/threat-modeler.md)**: from the application team's documents to a full threat model (no installation needed), plus optional Excel, Word and PNG output |
@@ -195,7 +219,7 @@ Example — copy, edit, send:
     CVE-2021-44228  depth: thorough
 
 I do NOT:
-- say whether YOUR systems are affected, exposed, or how urgent it is -> vulnerability-hunt (give it my output)
+- say whether YOUR systems are affected, exposed, or how urgent it is -> vulnerability-exposure-analyst (give it my output)
 - scan, patch or touch any system — public intelligence only, read-only
 ...
 ```
@@ -285,7 +309,7 @@ tools/              threat-modeler-export: turns a threat-model report into diag
 
 - These agents assist analysts; they do not replace them. A person should review every disposition, priority and recommendation before acting on it.
 - Output quality depends on the model, the tools available (page fetch, web search) and the evidence supplied.
-- Agents that read internal data (soc-analyst, vulnerability-hunt, cloud-security-analyst, third-party-risk-analyst, ai-security-auditor) should only receive what your organisation's data policy allows for the AI service you use.
+- Agents that read internal data (soc-analyst, vulnerability-exposure-analyst, cloud-security-analyst, third-party-risk-analyst, ai-security-auditor) should only receive what your organisation's data policy allows for the AI service you use.
 
 ## License
 

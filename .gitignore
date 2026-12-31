@@ -50,3 +50,5 @@ docs/ai-audits/
 # Local-only agents (not published)
 .github/agents/risk-analyst.agent.md
 .github/agents/detection-engineer.agent.md
+# Vulnerability response cases and the company policy (private)
+docs/vuln-response/

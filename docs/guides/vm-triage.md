@@ -1,6 +1,6 @@
 # vm-triage: how to use it
 
-vm-triage researches **one CVE** from public sources and writes a cited 26-section report: what the vulnerability is, CVSS, whether it is in the CISA KEV catalogue, its EPSS score, exploitation status, affected and fixed versions, workarounds, indicators and detection ideas. It is **stage 1** of the vulnerability pipeline: it does not know your systems. To check whether a CVE affects *your* assets, give its output to [vulnerability-hunt](vulnerability-hunt.md).
+vm-triage researches **one CVE** from public sources and writes a cited 26-section report: what the vulnerability is, CVSS, whether it is in the CISA KEV catalogue, its EPSS score, exploitation status, affected and fixed versions, workarounds, indicators and detection ideas. It is **stage 1** of the vulnerability pipeline: it does not know your systems. To check whether a CVE affects *your* assets, give its output to [vulnerability-exposure-analyst](vulnerability-exposure-analyst.md).
 
 Agent instructions: [`.github/agents/vm-triage.agent.md`](../../.github/agents/vm-triage.agent.md) · Tests: [`tests/vm-triage/`](../../tests/vm-triage)
 
@@ -27,17 +27,17 @@ or type `@`, pick **vm-triage (agent)** and enter the CVE ID.
 
 **2. Read the report.** The first line is `vm-triage vX.Y | result`. The most useful sections for a quick decision: the executive summary, KEV status, EPSS, exploitation status, affected and fixed versions, and remediation. Every fact cites a source `[S#]` listed near the end; anything the agent could not verify is marked as such.
 
-**3. (Optional) Save it and hand it on.** To check your own assets next, save the JSON block for vulnerability-hunt:
+**3. (Optional) Save it and hand it on.** To check your own assets next, save the JSON block for vulnerability-exposure-analyst:
 
 ```text
 Save only the JSON block from the vm-triage report above to incidents/<case>/vm-triage-CVE-2021-44228.json
 ```
 
-(`incidents/` is git-ignored.) Then continue with the [vulnerability-hunt guide](vulnerability-hunt.md).
+(`incidents/` is git-ignored.) Then continue with the [vulnerability-exposure-analyst guide](vulnerability-exposure-analyst.md).
 
 ## What it will not do
 
-- Say whether **your** systems are affected or how urgent it is for you → [vulnerability-hunt](vulnerability-hunt.md)
+- Say whether **your** systems are affected or how urgent it is for you → [vulnerability-exposure-analyst](vulnerability-exposure-analyst.md)
 - Check whether you have been breached → [soc-analyst hunt mode](soc-analyst.md#hunt-mode)
 - Scan, patch or touch any system
 
