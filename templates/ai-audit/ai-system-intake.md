@@ -15,7 +15,9 @@ Filled by the **system owner** (for bought AI: the business owner of the service
 | Users: internal staff · customers · public · other systems — and roughly how many | |
 | Go-live date / current status (pilot · production) | |
 | Organisation's own risk tier for this system, if any | |
-| Sector rules that apply (e.g. RBI-regulated entity, SEBI-regulated market participant, intermediary under the IT Rules) | |
+| Where it operates: countries of the users and of the data; is it used in India or the EU, or offered on the EU market? | |
+| Sector rules that apply (e.g. RBI-regulated entity, SEBI-regulated market participant, intermediary under the IT Rules, EU AI Act provider or deployer) | |
+| Has the AI provider been assessed by TPRM? (yes — give the record file · no · not applicable) | |
 
 ## 2. Tier factors (scored 1 = low … 4 = critical by the auditor; describe the facts)
 | ID | Question | Answer |
@@ -41,4 +43,4 @@ Filled by the **system owner** (for bought AI: the business owner of the service
 | Can it be reliably stopped, rolled back or put into a safe mode? (If No or Don't know, say why) | |
 
 ## 4. What material exists (tick and give file names)
-AI policy · governance committee minutes · RACI · AI inventory record · AI Impact Assessment · data inventory and lineage · consent / notices · model card · validation report · AIBOM / SBOM · prompts and system prompt (summary) · RAG source list · agent tools and permissions · admin / tenant settings export · logs and monitoring dashboards · bias / fairness tests · explainability documentation · threat model · adversarial / red-team / VAPT results · incident procedure and records · provider contracts and assurance · exit / fallback plan.
+AI policy and AI standards · governance committee minutes · RACI · AI inventory record · AI Impact Assessment · data inventory and lineage · consent / notices · model card · validation report · AIBOM / SBOM · prompts and system prompt (summary) · RAG source list · agent tools and permissions · admin / tenant settings export · logs and monitoring dashboards · bias / fairness tests · explainability documentation · threat model · adversarial / red-team / VAPT results · incident procedure and records · provider contracts and assurance · exit / fallback plan.

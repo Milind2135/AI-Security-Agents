@@ -88,7 +88,15 @@ def workbook(src, prog_path, out):
         ("Proposed opinion", "%s — %s" % (op.get("proposed") or "n/a", "signed by %s" % op["signed_by"] if op.get("signed_by")
                                           else "not signed (proposed only)")),
         ("Re-audit due", (rec.get("reporting") or {}).get("reaudit_due")),
-        ("Empanelment note", (rec.get("auditor") or {}).get("empanelment_note")),
+        ("Core criteria", ", ".join(rec.get("core_criteria") or [])),
+        ("Packs applied", ", ".join("%s (%s)" % (p.get("id"), p.get("status")) if isinstance(p, dict) else str(p)
+                                    for p in rec.get("packs") or []) or "none"),
+        ("CERT-In tier (India pack)", tier.get("cert_in_tier")),
+        ("EU AI Act (role / classification / applies from)", " / ".join(
+            str(v) for v in ((tier.get("eu_ai_act") or {}).get(k) for k in ("role", "classification", "applies_from")) if v)),
+        ("TPRM record reused", (rec.get("tprm_reuse") or {}).get("source")),
+        ("External assurance note", (rec.get("auditor") or {}).get("external_assurance_note")
+         or (rec.get("auditor") or {}).get("empanelment_note")),
         ("Generated", "tools/ai-audit/ai_audit.py %s from %s" % (dt.date.today().isoformat(), os.path.basename(src))),
     ]
     ws.cell(row=1, column=1, value="AI audit — %s" % (sysinfo.get("name") or "")).font = S["title"]
@@ -122,6 +130,21 @@ def workbook(src, prog_path, out):
     steps = rec.get("programme") or [{"step": s} for s in wp_by]
     reviewer = ["Reviewer", "Review date", "QA comments", "QA sign-off"]
     fills = {k: S["assessor"] for k in reviewer}
+    pack_ids = [(p.get("id") if isinstance(p, dict) else str(p)) or "" for p in rec.get("packs") or []]
+    use_in = any(i.startswith("IN-") or i == "India" for i in pack_ids)
+    use_eu = any(i.startswith("EU-") for i in pack_ids)
+
+    def criteria(pr):
+        if "iso_controls" not in pr:
+            return pr.get("criteria_refs", "")
+        parts = [("ISO", pr.get("iso_controls")), ("NIST AI RMF", pr.get("nist_ai_rmf")),
+                 ("ISO/IEC 27090", pr.get("iso27090_threats")), ("OWASP (label)", pr.get("owasp"))]
+        if use_in:
+            parts.append(("India", pr.get("pack_india")))
+        if use_eu:
+            parts.append(("EU AI Act", pr.get("pack_eu")))
+        return " | ".join("%s: %s" % (k, v) for k, v in parts if v)
+
     data = []
     for p in steps:
         sid = p.get("step")
@@ -129,17 +152,17 @@ def workbook(src, prog_path, out):
         w = wp_by.get(sid, {})
         data.append([sid, p.get("domain") or pr.get("domain"), p.get("objective") or pr.get("objective"),
                      pr.get("procedure", ""), p.get("evidence_needed") or pr.get("evidence_expected"),
-                     pr.get("criteria_refs", ""), "Test plan only" if p.get("test_plan_only") else "",
+                     criteria(pr), "Test plan only" if p.get("test_plan_only") else "",
                      w.get("evidence"), w.get("evidence_status"), w.get("conclusion"), w.get("exception"), "", "", "", ""])
     sheet("Programme and working papers", ["Step", "Domain", "Objective", "Procedure", "Evidence needed", "Criteria",
                                            "Note", "Evidence (E#)", "Evidence status", "Conclusion", "Exception"] + reviewer,
-          data, [9, 7, 40, 45, 30, 28, 12, 14, 18, 20, 35, 14, 12, 30, 12], ["Evidence status", "Conclusion"], fills)
-    sheet("Findings", ["ID", "Title", "Severity", "Domain", "Criteria refs", "Condition", "Criteria", "Cause", "Effect",
+          data, [9, 7, 40, 45, 30, 45, 12, 14, 18, 20, 35, 14, 12, 30, 12], ["Evidence status", "Conclusion"], fills)
+    sheet("Findings", ["ID", "Title", "Severity", "Domain", "Criteria refs", "Risk label", "Condition", "Criteria", "Cause", "Effect",
                        "Recommendation", "Evidence", "Repeat", "Status"],
-          [[f.get("id"), f.get("title"), f.get("severity"), f.get("domain"), f.get("criteria_refs"), f.get("condition"),
+          [[f.get("id"), f.get("title"), f.get("severity"), f.get("domain"), f.get("criteria_refs"), f.get("risk_label"), f.get("condition"),
             f.get("criteria"), f.get("cause"), f.get("effect"), f.get("recommendation"), f.get("evidence"), f.get("repeat"),
             f.get("status")] for f in findings],
-          [8, 30, 11, 7, 24, 40, 35, 30, 35, 40, 14, 8, 10], ["Severity", "Status"])
+          [8, 30, 11, 7, 24, 14, 40, 35, 30, 35, 40, 14, 8, 10], ["Severity", "Status"])
     caps = {c.get("finding"): c for c in rec.get("cap") or []}
     resp_cols = ["Management response", "Agree", "Response owner", "CAP action", "CAP owner", "Target date", "CAP status",
                  "Follow-up evidence", "Verified by", "Verified date"]
@@ -150,16 +173,20 @@ def workbook(src, prog_path, out):
            for f in findings],
           [8, 11, 30, 45, 8, 22, 40, 22, 12, 12, 25, 18, 12], ["Severity", "CAP status"],
           {k: S["vendor"] for k in resp_cols})
-    sheet("Test plan", ["ID", "Objective", "Technique references (not criteria)", "Pass criteria", "Record fields required"],
-          [[t.get("id"), t.get("objective"), t.get("technique_refs"), t.get("pass_criteria"), t.get("record_fields")]
-           for t in rec.get("test_plan") or []], [8, 50, 35, 40, 45])
-    sheet("Evidence register", ["E#", "Path", "Type", "Date", "Covers", "Status"],
-          [[e.get("id"), e.get("path"), e.get("type"), e.get("date"), e.get("covers"), e.get("status")]
-           for e in rec.get("evidence") or []], [7, 45, 25, 12, 25, 14], ["Status"])
+    sheet("Test plan", ["ID", "Objective", "OWASP items covered", "ISO/IEC 27090 threat", "Technique references (not criteria)",
+                        "Pass criteria", "Record fields required"],
+          [[t.get("id"), t.get("objective"), t.get("owasp"), t.get("iso27090_threat"), t.get("technique_refs"),
+            t.get("pass_criteria"), t.get("record_fields")]
+           for t in rec.get("test_plan") or []], [8, 45, 22, 22, 30, 40, 40])
+    sheet("Evidence register", ["E#", "Path", "Type", "Date", "Covers", "Evidence status", "Source"],
+          [[e.get("id"), e.get("path"), e.get("type"), e.get("date"), e.get("covers"),
+            e.get("evidence_status") or e.get("status"), e.get("source")]
+           for e in rec.get("evidence") or []], [7, 45, 25, 12, 25, 18, 20], ["Evidence status"])
     rep = rec.get("reporting") or {}
     sheet("Reporting and follow-up", ["Item", "Detail"],
           [["Immediate to audit sponsor", "; ".join(map(str, rep.get("immediate_to_sponsor") or []))],
-           ["Possible CERT-In incident (owner decides)", "; ".join(map(str, rep.get("possible_cert_in_incident") or []))],
+           ["Possible incident report (owner decides)", "; ".join(map(str, rep.get("possible_incident_report")
+                                                                     or rep.get("possible_cert_in_incident") or []))],
            ["Re-audit due", rep.get("reaudit_due")],
            ["Scope limitations", "; ".join(map(str, rec.get("scope_limitations") or []))],
            ["Positive observations", "; ".join(map(str, rec.get("positive_observations") or []))]], [40, 100])

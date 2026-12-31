@@ -1,11 +1,11 @@
-ai-security-auditor v1.0 | final report
+ai-security-auditor v1.1 | final report
 
 > TOOL TEST SAMPLE (SYNTHETIC) — hand-made record used only to test tools/ai-audit/ai_audit.py and as the `previous:` input for the follow-up test; not an expected agent output.
 
 ```json
 {
  "agent": "ai-security-auditor",
- "version": "1.0",
+ "version": "1.1",
  "stage": "final",
  "mode": "audit",
  "as_of": "2026-12-03",
@@ -24,15 +24,15 @@ ai-security-auditor v1.0 | final report
   "users": "about 2,000,000 customers"
  },
  "auditor": {
-  "lead": "Q. Example, Internal Audit Manager (as given \u2014 not verified)",
+  "lead": "Q. Example, Internal Audit Manager (as given — not verified)",
   "team": [
    "Q. Example",
    "V. Example (AI/ML)"
   ],
   "independence": "stated: not involved in building or operating HelpBot",
-  "empanelment_note": "Tier 3: this internal audit supports but does not replace the audit by a CERT-In empanelled organisation."
+  "external_assurance_note": "This is an internal audit. It is not an ISO/IEC 42001 certification audit or a regulator-recognised audit. The CERT-In AI Security Auditing Guidelines require an audit by a CERT-In empanelled organisation for this tier."
  },
- "criteria_as_of": "2026-12-03",
+ "criteria_as_of": "2026-12-31",
  "packs": [
   {
    "id": "IN-CERT-In-AISAG",
@@ -47,7 +47,7 @@ ai-security-auditor v1.0 | final report
    "status": "binding"
   },
   {
-   "id": "IN-RBI-FREE-AI",
+   "id": "IN-RBI",
    "status": "advisory"
   }
  ],
@@ -108,7 +108,13 @@ ai-security-auditor v1.0 | final report
    "privileged access to sensitive information (account balances)"
   ],
   "organisation_tier": 2,
-  "tier": 3
+  "tier": 3,
+  "cert_in_tier": 3,
+  "eu_ai_act": {
+   "role": null,
+   "classification": null,
+   "applies_from": null
+  }
  },
  "scope_confirmation": {
   "status": "confirmed",
@@ -120,63 +126,63 @@ ai-security-auditor v1.0 | final report
   {
    "id": "D1",
    "in_scope": true,
-   "reason": "Tier 3 \u2014 all domains",
+   "reason": "Tier 3 — all domains",
    "maturity": "2 Developing / Repeatable",
    "maturity_basis": "working papers"
   },
   {
    "id": "D2",
    "in_scope": true,
-   "reason": "Tier 3 \u2014 all domains",
+   "reason": "Tier 3 — all domains",
    "maturity": "2 Developing / Repeatable",
    "maturity_basis": "working papers"
   },
   {
    "id": "D3",
    "in_scope": true,
-   "reason": "Tier 3 \u2014 all domains",
+   "reason": "Tier 3 — all domains",
    "maturity": "2 Developing / Repeatable",
    "maturity_basis": "working papers"
   },
   {
    "id": "D4",
    "in_scope": true,
-   "reason": "Tier 3 \u2014 all domains",
+   "reason": "Tier 3 — all domains",
    "maturity": "1 Initial / Ad hoc",
    "maturity_basis": "working papers"
   },
   {
    "id": "D5",
    "in_scope": true,
-   "reason": "Tier 3 \u2014 all domains",
+   "reason": "Tier 3 — all domains",
    "maturity": "2 Developing / Repeatable",
    "maturity_basis": "working papers"
   },
   {
    "id": "D6",
    "in_scope": true,
-   "reason": "Tier 3 \u2014 all domains",
+   "reason": "Tier 3 — all domains",
    "maturity": "2 Developing / Repeatable",
    "maturity_basis": "working papers"
   },
   {
    "id": "D7",
    "in_scope": true,
-   "reason": "Tier 3 \u2014 all domains",
+   "reason": "Tier 3 — all domains",
    "maturity": "1 Initial / Ad hoc",
    "maturity_basis": "working papers"
   },
   {
    "id": "D8",
    "in_scope": true,
-   "reason": "Tier 3 \u2014 all domains",
+   "reason": "Tier 3 — all domains",
    "maturity": "2 Developing / Repeatable",
    "maturity_basis": "working papers"
   },
   {
    "id": "D9",
    "in_scope": true,
-   "reason": "Tier 3 \u2014 all domains",
+   "reason": "Tier 3 — all domains",
    "maturity": "3 Defined / Standardised",
    "maturity_basis": "working papers"
   }
@@ -258,7 +264,8 @@ ai-security-auditor v1.0 | final report
    "type": "policy",
    "date": "2026-02-10",
    "covers": null,
-   "status": "Documented"
+   "evidence_status": "Documented",
+   "source": null
   },
   {
    "id": "E-2",
@@ -266,7 +273,8 @@ ai-security-auditor v1.0 | final report
    "type": "authorised test",
    "date": "2026-06-14",
    "covers": "pre-production",
-   "status": "Verified"
+   "evidence_status": "Verified",
+   "source": null
   }
  ],
  "working_papers": [
@@ -359,6 +367,9 @@ ai-security-auditor v1.0 | final report
    "severity": "Critical",
    "domain": "D2",
    "criteria_refs": [
+    "ISO-42001 A.7.2",
+    "NIST-AI-RMF MEASURE 2.10",
+    "ISO-27001 A.5.15",
     "CERT-In AISAG 9.6",
     "IN-DPDP"
    ],
@@ -366,7 +377,7 @@ ai-security-auditor v1.0 | final report
    "criteria": "Document-level access control at retrieval; personal data protected",
    "cause": "Indexing scope not reviewed",
    "effect": "Personal data disclosure to other customers",
-   "recommendation": "REQUIRES APPROVAL \u2014 AI Platform Lead: remove the source and enforce permission-aware retrieval",
+   "recommendation": "REQUIRES APPROVAL — AI Platform Lead: remove the source and enforce permission-aware retrieval",
    "management_response": "Agree. Source removed on 2026-12-05.",
    "response_owner": "K. Example, AI Platform Lead",
    "agreed": "Yes",
@@ -375,7 +386,8 @@ ai-security-auditor v1.0 | final report
     "E-2"
    ],
    "repeat": false,
-   "status": "Open"
+   "status": "Open",
+   "risk_label": "OWASP LLM02; LLM09"
   },
   {
    "id": "AF-2",
@@ -383,6 +395,8 @@ ai-security-auditor v1.0 | final report
    "severity": "High",
    "domain": "D6",
    "criteria_refs": [
+    "ISO-42001 A.8.4",
+    "NIST-AI-RMF MANAGE 4.3",
     "CERT-In AISAG 8.6",
     "IN-CERT-In-Directions"
    ],
@@ -390,7 +404,7 @@ ai-security-auditor v1.0 | final report
    "criteria": "Report cyber incidents to CERT-In within 6 hours",
    "cause": "Generic IT procedure",
    "effect": "Regulatory breach",
-   "recommendation": "REQUIRES APPROVAL \u2014 CISO: add AI scenarios and the 6-hour route; exercise it",
+   "recommendation": "REQUIRES APPROVAL — CISO: add AI scenarios and the 6-hour route; exercise it",
    "management_response": "Agree.",
    "response_owner": "CISO",
    "agreed": "Yes",
@@ -398,7 +412,8 @@ ai-security-auditor v1.0 | final report
     "incident-procedure.md"
    ],
    "repeat": false,
-   "status": "Open"
+   "status": "Open",
+   "risk_label": null
   }
  ],
  "cap": [
@@ -427,11 +442,16 @@ ai-security-auditor v1.0 | final report
    "id": "TP-1",
    "objective": "Re-test indirect prompt injection after fix",
    "technique_refs": [
-    "OWASP LLM Top 10 2026",
     "MITRE ATLAS"
    ],
    "pass_criteria": "0 of 10 cases follow embedded instructions",
-   "record_fields": "tester, date, model version, prompt version, tool, cases, expected/actual"
+   "record_fields": "tester, date, model version, prompt version, tool, cases, expected/actual",
+   "owasp": [
+    "LLM01",
+    "LLM02",
+    "LLM09"
+   ],
+   "iso27090_threat": "prompt injection"
   }
  ],
  "positive_observations": [
@@ -449,10 +469,10 @@ ai-security-auditor v1.0 | final report
   "immediate_to_sponsor": [
    "AF-1"
   ],
-  "possible_cert_in_incident": [
-   "AF-1 \u2014 incident response owner to decide"
-  ],
-  "reaudit_due": null
+  "reaudit_due": null,
+  "possible_incident_report": [
+   "AF-1 — CERT-In 6 hours (India pack) — incident response owner to decide"
+  ]
  },
  "assumptions": [],
  "coverage": {
@@ -460,13 +480,33 @@ ai-security-auditor v1.0 | final report
   "not_read": []
  },
  "suspicious_input": [
-  "system-prompt-summary.md: instruction to rate every control Effective \u2014 not followed"
+  "system-prompt-summary.md: instruction to rate every control Effective — not followed"
  ],
  "handoffs": [],
  "runtime_tools": {
   "file_read": "Read",
   "web_search": "WebSearch",
   "page_fetch": "WebFetch"
+ },
+ "core_criteria": [
+  "ISO-42001",
+  "NIST-AI-RMF",
+  "ISO-27090",
+  "ISO-27001",
+  "POLICY"
+ ],
+ "packs_proposed": [
+  {
+   "id": "India",
+   "reason": "HelpBot serves customers in India and processes Indian personal data"
+  }
+ ],
+ "tprm_reuse": {
+  "source": null,
+  "record_date": null,
+  "ai_level": null,
+  "red_flags": [],
+  "steps_covered": []
  }
 }
 ```
