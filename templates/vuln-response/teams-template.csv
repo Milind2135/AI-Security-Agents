@@ -1,0 +1,6 @@
+team,area,lead_role,contact,change_window
+Web Platform,application,Application Lead,web-platform@example.com,Saturday 22:00-02:00
+Payments App,application,Application Lead,payments-app@example.com,Sunday 01:00-05:00
+Database Services,infrastructure,Infrastructure Lead,,Wednesday 23:00-03:00
+Cloud Platform,cloud,Cloud Lead,cloud-platform@example.com,any time (automated)
+End-User Technology,technology,End-User Technology Lead,,Thursday 19:00-23:00

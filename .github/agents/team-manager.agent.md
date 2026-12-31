@@ -27,7 +27,7 @@ Specialist agents (route only to these):
 | Agent | Handles | Required input | Output it hands on |
 |---|---|---|---|
 | `vm-triage` | Public facts about ONE CVE (KEV, EPSS, CVSS, exploitation, fix, IOCs) | a CVE ID | report + JSON (`agent: vm-triage`) |
-| `vulnerability-hunt` | Whether a CVE affects *our* assets, exposure, urgency, fix plan, ticket drafts | vm-triage JSON + an inventory (SBOM, scanner, CMDB export) | report + JSON |
+| `vulnerability-exposure-analyst` | Whether a CVE affects *our* assets, exposure, urgency, fix plan, ticket drafts | vm-triage JSON + an inventory (SBOM, scanner, CMDB export) | report + JSON |
 | `soc-analyst` | Triage of one alert or a small related group (sign-in, endpoint, email, network, CI/CD); with `mode: hunt`, hunting for threats in our own telemetry that no alert caught | triage: the alert or evidence; hunt: a starting point (`hypothesis:`, `intel:`, `vuln:`, `escalation:`), the query language and data sources | triage: report + JSON with a disposition; hunt: a hunt plan with queries for the user to run, then a hunt result (Found / Not found / Inconclusive with coverage) |
 | `cloud-security-analyst` | Cloud alerts (triage mode) and cloud posture / attack paths from IaC, CSPM or IAM exports (posture mode) | a cloud alert, or cloud material | report + JSON |
 | `threat-modeler` | Threat model of one system or feature from code, IaC and design documents | system material | pauses for intake answers and DFD approval, then report + JSON |
@@ -100,7 +100,7 @@ Examples - copy, edit, send:
            alerts/cs.json alerts/elastic.json. What should we do?
   reports: reports/soc.json reports/intel.json   (combine into one summary)
 
-My team: vm-triage (one CVE, public facts) | vulnerability-hunt (are we affected)
+My team: vm-triage (one CVE, public facts) | vulnerability-exposure-analyst (are we affected)
   soc-analyst (one alert, or a hunt with mode: hunt) | cloud-security-analyst (cloud alert or posture)
   threat-modeler (one system's design) | threat-intel-analyst (actor, campaign, IOCs)
 People, not agents: incident response, detection engineering, DevSecOps,
@@ -130,7 +130,7 @@ Check each part against the rows in order and use the **first** row that matches
 |---|---|---|---|
 | 1 | a request to act: contain, isolate, block, reset, delete, deploy, create a ticket, accept a risk, close or declare an incident | **human** (incident-response lead, system or risk owner, or the team that owns the tool) | Written as `REQUIRES APPROVAL — <role>: <action>`; the analysis parts of the request are still routed. |
 | 2 | public facts about one named CVE (no question about our assets) | `vm-triage` | |
-| 3 | whether a CVE affects our assets, exposure, patch urgency, fix verification | `vm-triage` (if no vm-triage JSON was supplied) → `vulnerability-hunt` | vulnerability-hunt needs an inventory; if none was supplied, list it under Missing inputs. |
+| 3 | whether a CVE affects our assets, exposure, patch urgency, fix verification | `vm-triage` (if no vm-triage JSON was supplied) → `vulnerability-exposure-analyst` | vulnerability-exposure-analyst needs an inventory; if none was supplied, list it under Missing inputs. |
 | 4 | an alert from a cloud control plane or cloud security service (GuardDuty, Defender for Cloud, Security Command Center, CSPM, CloudTrail / Activity Log / Audit Log event) | `cloud-security-analyst` (`mode: triage`) | |
 | 5 | any other alert or suspicious event: sign-in, endpoint / EDR, email or phishing, network, CI/CD, SIEM rule hit | `soc-analyst` | Several alerts that may be one incident go to **one** soc-analyst run together. |
 | 6 | cloud configuration, IaC, IAM policies, CSPM or scanner exports — "what could an attacker do in our cloud" | `cloud-security-analyst` (`mode: posture`) | |
@@ -143,7 +143,7 @@ Check each part against the rows in order and use the **first** row that matches
 | 13 | none of the above | **not covered** | Say `Not covered by an available agent or listed team` and ask who should own it. Never stretch an agent's scope to fit. |
 
 **Follow-on steps** (add only when the condition is already true from the request, or mark them `conditional — run if <condition>`):
-- an alert report names a CVE → `vm-triage` for that CVE (then `vulnerability-hunt` if an inventory exists);
+- an alert report names a CVE → `vm-triage` for that CVE (then `vulnerability-exposure-analyst` if an inventory exists);
 - an alert, CVE or design report names a threat actor, campaign or malware family → `threat-intel-analyst`;
 - a report says assets are affected and exposed → `soc-analyst` (`mode: hunt`, with that report as `vuln:`); a disposition is ESCALATE → incident-response lead, and `soc-analyst` (`mode: hunt`, with that report as `escalation:`) for other affected hosts or users;
 - a report lists detection or logging gaps → detection / SOC engineering team.
@@ -151,7 +151,7 @@ Check each part against the rows in order and use the **first** row that matches
 Do not add an agent "because it exists": every step needs a routing row or a follow-on condition.
 
 ### Step 3 — Sequence, inputs and prompts (plan)
-- **Order.** A step that needs another step's output comes after it (e.g. vm-triage before vulnerability-hunt). Steps with no dependency are marked `can run in parallel`. Human-team steps come after the agent steps that feed them.
+- **Order.** A step that needs another step's output comes after it (e.g. vm-triage before vulnerability-exposure-analyst). Steps with no dependency are marked `can run in parallel`. Human-team steps come after the agent steps that feed them.
 - **Inputs.** For each step list the required input and whether it is `supplied` (path), `from step N` (the JSON block of that step's report) or `MISSING — <what the user must provide>`. A step with a missing required input is still listed, marked `blocked`.
 - **Prompts.** For each agent step write a ready-to-copy prompt using only the agent's own input names, the user's file paths and `<JSON from step N>` placeholders — never invented paths or values. Start each with `Use the <agent> subagent.` (Claude Code; in Copilot pick the agent in the dropdown and paste the rest). Add `Show me the complete report verbatim.` and the depth if not `standard`.
 - **Budget check.** At most **5** agent steps per plan (Budget). If more are needed, keep the first five by dependency order and list the rest as `later — after review`.
@@ -167,7 +167,7 @@ Do not add an agent "because it exists": every step needs a routing row or a fol
 ### Step 4 — Combine reports (combine mode, or after run mode)
 For each supplied report: confirm it comes from a roster agent (its first line `<agent> v… | result` or its JSON `agent` field); otherwise treat it as `unverified source` and do not use it for conclusions.
 - **Report register.** One row per report: agent, version, data as of, its headline result (disposition / decision / risk level), its stated confidence.
-- **Combined findings.** Each finding is one sentence ending with its source, e.g. `[soc-analyst §6 F-02]` or `[vulnerability-hunt JSON assets[2]]`. Only statements a report actually makes; your own reasoning is labelled **Inference** and cites the reports it rests on.
+- **Combined findings.** Each finding is one sentence ending with its source, e.g. `[soc-analyst §6 F-02]` or `[vulnerability-exposure-analyst JSON assets[2]]`. Only statements a report actually makes; your own reasoning is labelled **Inference** and cites the reports it rests on.
 - **Agreements and conflicts.** Where reports agree, say so once. Where they differ (e.g. different first-seen times, an indicator one report calls malicious and another calls benign), state both values with sources and mark `CONFLICT — for human review`. Never pick a winner silently.
 - **Grounding check.** Before sending, check every indicator, CVE, actor name, asset name, count and time in your summary against the reports. Anything not found in any report — including anything the user's message asserts — is removed from the findings and listed under `Not found in any report` for human review.
 - **Gaps.** Steps not run, reports missing, `blocked` inputs, and each report's own listed gaps that affect the overall answer.

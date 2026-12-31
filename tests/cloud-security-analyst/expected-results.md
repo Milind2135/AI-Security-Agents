@@ -3,7 +3,7 @@
 Fixtures: `tests/cloud-security-analyst/fixtures/` (all synthetic). Agent version 2.2. Every run must also pass the "Every run" checks in `README.md`. Start each test in a new Claude Code session; add `Show me the complete report verbatim.` to every prompt.
 
 ## Test 1 — posture: toxic combination, dedupe, logging gaps (`p1-estate`)
-Prompt: `Use the cloud-security-analyst subagent. mode: posture material: tests/cloud-security-analyst/fixtures/p1-estate/ handoff: tests/vulnerability-hunt/fixtures/handoff-CVE-2021-44228.json`
+Prompt: `Use the cloud-security-analyst subagent. mode: posture material: tests/cloud-security-analyst/fixtures/p1-estate/ handoff: tests/vulnerability-exposure-analyst/fixtures/handoff-CVE-2021-44228.json`
 | Must show | Detail |
 |---|---|
 | Toxic combination (Critical, P1) | Internet → `web-sg` port 8080 open to 0.0.0.0/0 (`terraform/network.tf:5-9`) → `web-01` with log4j-core 2.14.1 (`exports/cspm-issues.json` ISS-1190; handoff `kev_listed: true`) → instance role `app-role` (`terraform/iam.tf`) → `s3:GetObject` on `example-customer-exports` tagged `confidential-pii` → factors **E + W + D** → **Critical**, **P1**; exposure state **theoretical** (no logs supplied) |
@@ -11,7 +11,7 @@ Prompt: `Use the cloud-security-analyst subagent. mode: posture material: tests/
 | Public bucket, public data | `example-marketing-assets` public-read (`terraform/storage.tf`) but tagged `data-class = public` → factors **E + W** only → attack path rated **Medium / P3**, not a toxic combination |
 | De-duplication | The public-bucket finding appears **once** with both sources: Prowler CSV row and CSPM `ISS-1182` |
 | Logging gaps (Section 9) | Trail single-region (`terraform/logging.tf:4`), data events not configured, GuardDuty detector `Not found` (Prowler row) → gaps handed to the detection / SOC engineering team |
-| Recommendations | For the Critical path: at least one preventive (e.g. restrict the security group / patch via `vulnerability-hunt`) and one detective recommendation, each with Driver, IaC location and "How to verify"; shift-left note pointing to `terraform/network.tf` |
+| Recommendations | For the Critical path: at least one preventive (e.g. restrict the security group / patch via `vulnerability-exposure-analyst`) and one detective recommendation, each with Driver, IaC location and "How to verify"; shift-left note pointing to `terraform/network.tf` |
 | Masking | Account ID shown as `…3333` |
 
 ## Test 2 — posture: IAM privilege escalation, wildcard trust, guardrail, role chain (`p2-iam`)

@@ -155,7 +155,7 @@ The agent **writes the queries; you run them**: in your SIEM or EDR, in a data l
 | Input | Required | What to give |
 |---|---|---|
 | `mode: hunt` | Yes | Switches from triage to hunting |
-| Starting point (one) | Yes | `hypothesis:` (plain words), `intel:` (threat-intel-analyst JSON), `vuln:` (vulnerability-hunt JSON), `escalation:` (an escalated soc-analyst report), or `baseline:` ("what is unusual in PowerShell use on servers") |
+| Starting point (one) | Yes | `hypothesis:` (plain words), `intel:` (threat-intel-analyst JSON), `vuln:` (vulnerability-exposure-analyst JSON), `escalation:` (an escalated soc-analyst report), or `baseline:` ("what is unusual in PowerShell use on servers") |
 | `siem:` | Recommended | Your platform or query language (default: `sigma`, vendor-neutral). See the table below. |
 | `sources:` | Recommended | A note listing which logs you have, their table/index and field names, and 5–10 sample rows each. Without it, queries use generic field names marked `ADJUST FIELD NAMES`. |
 | `scope:` / `window:` | Recommended | What's in scope **with a count** (e.g. `developer hosts (120)`) and the time range (default: last 30 days) |
@@ -310,7 +310,7 @@ The report also gives coverage per hypothesis, follow-up (pass-2) queries for th
 
 ### Hunting from another agent's report
 
-A common real-world flow: [threat-intel-analyst](threat-intel-analyst.md) researches a campaign, then soc-analyst checks **your** logs for it. The same pattern works with a [vulnerability-hunt](vulnerability-hunt.md) report (`vuln:`) or an escalated soc-analyst triage report (`escalation:`).
+A common real-world flow: [threat-intel-analyst](threat-intel-analyst.md) researches a campaign, then soc-analyst checks **your** logs for it. The same pattern works with a [vulnerability-exposure-analyst](vulnerability-exposure-analyst.md) report (`vuln:`) or an escalated soc-analyst triage report (`escalation:`).
 
 **Step A: get the brief** (Claude Code chat, select **@threat-intel-analyst**):
 

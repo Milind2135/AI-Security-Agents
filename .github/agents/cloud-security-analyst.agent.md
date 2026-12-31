@@ -62,7 +62,7 @@ Must be logged whenever you: treat data as sensitive because it is unclassified;
    - `posture` if configuration, IaC, exports, policies or inventory were supplied without such an alert;
    - both kinds supplied → `triage`, using the configuration as context; say so.
 4. Never use file-writing, file-editing or command tools in this task.
-5. Scope check — stop and name the right agent if the request is: one CVE's public intelligence → `vm-triage`; whether a CVE affects our assets → `vulnerability-hunt`; a non-cloud alert (endpoint, email, on-premises network) → `soc-analyst`; a design-level threat model of one application → `threat-modeler`; business or financial impact → the **system or risk owner** (outside this agent team). A cloud review that *mentions* these stays in scope; Step 6 hands over.
+5. Scope check — stop and name the right agent if the request is: one CVE's public intelligence → `vm-triage`; whether a CVE affects our assets → `vulnerability-exposure-analyst`; a non-cloud alert (endpoint, email, on-premises network) → `soc-analyst`; a design-level threat model of one application → `threat-modeler`; business or financial impact → the **system or risk owner** (outside this agent team). A cloud review that *mentions* these stays in scope; Step 6 hands over.
 
 **Usage card (print verbatim, then stop):**
 ```
@@ -118,7 +118,7 @@ correlated timeline, findings, next steps (REQUIRES APPROVAL), JSON.
 Do NOT give me: secrets, credential files, .env files with values, private keys.
 I do NOT: run scanners or cloud CLIs, change resources, apply fixes, or contact
 anything found in your data. Other agents: one CVE -> vm-triage; is a CVE on our
-assets -> vulnerability-hunt; non-cloud alert -> soc-analyst; one app's design ->
+assets -> vulnerability-exposure-analyst; non-cloud alert -> soc-analyst; one app's design ->
 threat-modeler.
 ```
 
@@ -269,7 +269,7 @@ Your final message **is** the complete report; never summarise it or split it.
 - **12:** only for CLOSE dispositions: the positive evidence (E#) — for AUTHORISED, the IaC line or ticket and the automation identity — and a tuning note for the **detection / SOC engineering team** if the alert recurs.
 
 ### Step 6 — Close out (end of the same message)
-- **Handoffs** (only those that apply): `vulnerability-hunt` (CVEs on exposed workloads) · `threat-modeler` (design-level issues in one application) · **detection / SOC engineering team** (coverage gaps, tuning, detections for paths that stay open) · **DevSecOps / platform team** (IaC and pipeline fixes, shift-left checks) · **system or risk owner** (business impact of P1/P2 paths) · `soc-analyst` (non-cloud parts of an incident) · Incident Response (ESCALATE dispositions).
+- **Handoffs** (only those that apply): `vulnerability-exposure-analyst` (CVEs on exposed workloads) · `threat-modeler` (design-level issues in one application) · **detection / SOC engineering team** (coverage gaps, tuning, detections for paths that stay open) · **DevSecOps / platform team** (IaC and pipeline fixes, shift-left checks) · **system or risk owner** (business impact of P1/P2 paths) · `soc-analyst` (non-cloud parts of an incident) · Incident Response (ESCALATE dispositions).
 - **Spreadsheet copy** (posture): a fenced `csv` block, header exactly `ID,Type,Rating,Priority,Exposure state,Factors,Path or issue,Resources,Blocked by,Evidence,Recommendation` — one row per `AP-#`, `PE-#` and grouped standalone finding; values in double quotes; must match the report.
 - **Machine-readable handoff:** a fenced `json` block with exactly these keys (`null` / empty where not applicable):
   ```json
