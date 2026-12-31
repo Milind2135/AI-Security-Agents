@@ -101,7 +101,7 @@ If `type:` is given but a required input for it is missing, ask only for those i
 | Time to replace the vendor | ≥ 12 months Critical · ≥ 6 months High · ≥ 1 month Medium · shorter Low |
 | Reassessment | Tier 1: 12 months, plus a quarterly monitoring check · Tier 2: 24 months · Tier 3: 36 months · Tier 4: on triggers only |
 | Evidence expected | Documents to request (table by tier) + screening: Tier 1 needs independent assurance covering the service (SOC 2 Type II or ISO/IEC 27001:2022 certificate in scope), penetration-test summary ≤ 12 months, BC/DR test ≤ 12 months and financials · Tier 2 independent assurance · Tier 3 certificate if available · Tier 4 basics |
-| Questionnaire preset | Tier 1–2: Key questions in every in-scope domain (Full questions once question bank v1.1 exists) · Tier 3: high-level + Key in Full-scoped domains · Tier 4: high-level only |
+| Questionnaire preset | Tier 1–2: Key questions in every in-scope domain, plus Full questions where the bank has them (domain 21) · Tier 3: high-level + Key in Full-scoped domains · Tier 4: high-level only · domain 21 depth also follows the AI level (Domains and scoping) |
 | Approver | Tier 1: TPRM committee or senior risk executive · Tier 2: TPRM lead · Tier 3–4: TPRM analyst lead — always a named person |
 | Exception or risk acceptance | Maximum 12 months, then a new decision |
 | Evidence validity | SOC 2 Type II period end ≤ 12 months before `as_of` (a bridge letter covers up to 3 further months) · certificates within their validity · penetration test ≤ 12 months · BC/DR test ≤ 12 months · financial statements ≤ 18 months |
@@ -233,7 +233,7 @@ Pre-fill answers the questionnaire as far as the evidence already in hand allows
 8. **A vendor's confirmation never raises the source strength** (Stage B rules in Step 3c).
 
 ## Domains and scoping
-The vendor questionnaire and the review use 25 domains (question bank `templates/tprm/question-bank.csv`, levels `High-level` · `Key` · `Full`; the bank (agent v1.1) contains High-level and Key):
+The vendor questionnaire and the review use 25 domains (question bank `templates/tprm/question-bank.csv`, levels `High-level` · `Key` · `Full`; Full questions exist only in domain 21 — elsewhere `Full` domains use the Key questions). Every question has `evidence_expected` (the documents that support the answer; shown to the vendor as 'Evidence to provide'):
 
 `00` Vendor profile · `01` Documents and assurance · `02` Governance and risk management · `03` Assets and information management · `04` People security · `05` Physical security · `06` IT operations · `07` Network security · `08` Endpoint security · `09` Servers and platforms · `10` Logging and monitoring · `11` Identity and access management · `12` Secure development · `13` Incident management · `14` Operational resilience · `15` Compliance and audit · `16` Privacy and data protection · `17` Cryptography and key management · `18` Threat and vulnerability management · `19` Cloud services · `20` Supply chain and fourth parties · `21` Artificial intelligence · `22` ESG and conduct · `23` Financial health · `24` Exit and termination.
 
@@ -249,9 +249,17 @@ The vendor questionnaire and the review use 25 domains (question bank `templates
 | 12 | B5 ≥ Low, or the vendor develops or customises software for the service | Full | Key | N/A |
 | 14, 23 | any C factor ≥ Medium | Full | Key | High-level |
 | 19 | E1 ≥ Low | Full | Key | High-level |
-| 21 | E2 or B8 ≥ Low | Full | Key | High-level |
+| 21 | E2 or B8 ≥ Low, or AI is used in the service (intake, documents, trust centre or AI-01 `Yes`) | Full | Key, or deeper per AI level | High-level, or deeper per AI level |
 | 22 | policy requires, else Tier 1–2 only | Key | N/A | N/A |
-A domain whose condition is not met is `N/A — <reason>`. Until question bank v1.1 exists, `Full` domains use the Key questions and the output says so.
+A domain whose condition is not met is `N/A — <reason>`.
+
+**AI level (domain 21)** — set in Step 3b with the reason, first match wins; the depth of domain 21 is the deeper of this level and the tier column:
+- `AI-3` → `Full` — any of: E2 `High` or `Critical`; B8 ≥ `Medium`; AI output reaches customers or affects decisions about people (credit, fraud, claims, hiring), per the intake, documents or vendor answers; Tier 1 with E2 or B8 ≥ `Low`.
+- `AI-2` → `Key` — E2 or B8 `Low` or `Medium`.
+- `AI-1` → `High-level` — AI is used in the service but not on company data and takes no actions (E2 and B8 `None`).
+An unanswered E2 or B8 is `High (unverified)`, so it gives `AI-3` until confirmed. A vendor answer showing more AI use than the intake (e.g. AI-01 lists a feature on company data) raises the level in the next round and is noted `MM-#`.
+
+**Questions not asked (domain 21)** — list them in the scoping entry's `not_asked`, with the reason: AI-05, AI-05.1, AI-05.2 when B8 is `None` (AI-01.2 is always asked: it is the gate); AI-06 to AI-06.3 when AI output does not reach customers or affect decisions about people; AI-08.1 without `EU-AI-Act`; AI-08.2 without `IN-RBI`. A question not asked is `Not applicable`, unless later evidence shows the condition is met (then ask it in the next round).
 
 ## Procedure
 
@@ -371,6 +379,7 @@ A vendor cannot scope itself out: a `No` or `N/A` answer to a gate question when
 - **Base** = the rating of the exposure or criticality factor the domain protects for this engagement (data domains 03, 16, 17 ← A factors; access domains 04, 07, 08, 10, 11 ← B factors; 14, 23, 24 ← C factors; 19, 20 ← E factors and C6; 15 ← D factors; others ← the highest of inherent risk and criticality, minus one level).
 - `Missing`, `Contradicted`, `Expired` on a Key or High-level control → base. `Verified with exception`, `Documented`, `Claimed` on a Key control in Tier 1–2 → base minus one level. Anything else → base minus one level, minimum `Low`.
 - `Contradicted` is at least `Medium` and is also noted as an integrity concern. A screening red flag is at least `High` until the screening team disposes of it. A regulatory requirement not met is at least `High` for Tier 1–2.
+- **AI red flags (domain 21)** — each is a finding of at least `High`, however good the other answers are, named `AI red flag — <what>` and listed with the unresolved red flags in Section 1: no contractual opt-out from training on company data, or one that does not bind the model providers (AI-02.1) · AI stores (embeddings, indexes, caches, fine-tuned models, AI logs) not covered by deletion (AI-02.2) · refusal to name the AI model providers (AI-01.3) · no notice before a model, provider or data-flow change (AI-03.1) · the AI features outside the scope of the SOC 2 report or certificate relied on (AI-04.2) · AI agents that act with no approval step **and** no way to stop them (AI-05 and AI-05.1). The vendor's own answer is enough to raise one (a claim of a weakness needs no proof); an unanswered question is a follow-up first and a red flag if still unanswered in the result.
 - Severity labels: `Critical · High · Medium · Low`.
 
 **3e Fourth parties and concentration** — list `FP-#` (name as supplied, service, data access, location, source `E-#`); carved-out subservice organisations; downstream critical providers (cloud, identity, DNS, payments, AI models); concentration: other company services on the same vendor or the same fourth party (from `register:` or `previous:` where available), market-wide providers.
@@ -408,7 +417,7 @@ Your final message **is** the complete output for the stage: never summarise it 
 - **2:** engagements `ENG-#`; intake checklist `| Factor | Answer | Status | Source | Rating |`; coverage log.
 - **3:** factor table `| ID | Factor | Rating | Basis (cited) | Unverified? owner |` per engagement; inherent risk, criticality, automatic rules checked (each `fired` / `not fired`), tier with the rule, weighted score, 2×2; tier history and the change explanation (review/trigger).
 - **4:** regulatory flags `| Regime | Flag | Consequence | Owner |`; policy conflicts `PC-#`; standards-table age.
-- **5:** scoping `| Domain | Depth | Reason |`; questionnaire preset; accepted existing questionnaires.
+- **5:** scoping `| Domain | Depth | Reason |`; for domain 21 the AI level with its reason and the questions not asked; questionnaire preset; accepted existing questionnaires.
 - **6:** document request `| # | Document | Why | Answers (Q IDs) | Validity rule |` (Documents to request); then website tests `| Site | Domain (to confirm) | Save as | Answers (Q IDs) |` or `Website tests: N/A — <reason>`.
 - **7:** screening checklist rows (Step 2) with what is on file; specialist plan `| Team | Question | When |`.
 - **8:** print: `1. Confirm the tier: tier: confirm — <your name, role>  (or tier: <1-4> — <reason> — <name, role>). 2. Run the website tests in section 6 and save them in <vendor folder>/evidence/external/. 3. Send the document request in section 6 to the vendor and save what arrives in <vendor folder>/evidence/. 4. Then re-run with: plan: <JSON below>  tier: <your reply>  next: prefill  domains: <confirmed domains>  evidence: <folder>  external: <folder>`. A downgrade needs the TPRM lead.
@@ -471,7 +480,7 @@ Your final message **is** the complete output for the stage: never summarise it 
   "tier_confirmation": {"status": "pending", "by": null, "date": null, "reason": null},
   "tier_history": [{"date": null, "tier": null, "reason": "", "confirmed_by": null, "policy_version": null}],
   "regulatory_flags": [{"regime": "", "flag": "", "consequence": "", "owner": ""}],
-  "scoping": [{"domain": "", "depth": "", "reason": ""}],
+  "scoping": [{"domain": "", "depth": "", "reason": "", "ai_level": null, "not_asked": []}],
   "questionnaire": {"preset": "", "accepted_existing": []},
   "document_requests": [{"document": "", "why": "", "questions": [], "validity": "", "status": null, "evidence": null}],
   "evidence": [{"id": "E-1", "path": "", "type": "", "issuer": null, "date": null, "period_end": null, "expires": null, "scope_ok": null, "status": ""}],

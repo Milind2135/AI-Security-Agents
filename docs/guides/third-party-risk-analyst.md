@@ -100,7 +100,7 @@ Claude runs the agent and builds `questionnaire-<vendor>-<date>-prefilled.xlsx`.
 (No documents yet? It pre-fills from the website tests only and says so.)
 
 ### Step 7: Send the questionnaire (you)
-Send the pre-filled Excel and the list of documents still missing. The vendor picks **Confirm** or **Correct** for each pre-filled answer, answers the blank questions, and an officer signs the **Declaration** tab (also available as [`templates/tprm/vendor-declaration.md`](../../templates/tprm/vendor-declaration.md)). Usually 2–6 weeks. Put the returned file and any new documents in `docs/vendors/<vendor>/evidence/` and say `continue`.
+Send the pre-filled Excel and the list of documents still missing. The vendor picks **Confirm** or **Correct** for each pre-filled answer, answers the blank questions, and an officer signs the **Declaration** tab (also available as [`templates/tprm/vendor-declaration.md`](../../templates/tprm/vendor-declaration.md)). Every question shows **Evidence to provide** — the documents that back the answer — so the vendor knows what to attach. If the vendor uses AI, the *Artificial intelligence* tab has 3 to 25 questions depending on the **AI level** in the plan (AI-1 light, AI-2 standard, AI-3 deep: customer-facing, sensitive data, agents or decisions about people); questions that don't apply are left out. Some answers are **AI red flags** (for example training on your data without a contractual opt-out, or no notice before a model change) and become a High finding. Usually 2–6 weeks. Put the returned file and any new documents in `docs/vendors/<vendor>/evidence/` and say `continue`.
 
 ### Step 8: Review (Claude Code chat — new chat is fine)
 ```text

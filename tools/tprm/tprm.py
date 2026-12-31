@@ -239,9 +239,12 @@ def questionnaire(plan_path, bank, extra, out, prefill_path=None):
     vendor = (rec.get("vendor") or {}).get("name") or "vendor"
     tier = (rec.get("ratings") or {}).get("tier")
     depth = {}
+    not_asked = set()
     for code, _ in DOMAINS:
         d = domain_of(scoping, code)
         depth[code] = (d or {}).get("depth", "N/A" if scoping else "Key")
+        not_asked.update((d or {}).get("not_asked") or [])
+    qs = [q for q in qs if q["id"] not in not_asked]
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "Instructions"
@@ -260,7 +263,9 @@ def questionnaire(plan_path, bank, extra, out, prefill_path=None):
              "choose 'Correct', write the right answer in 'Your explanation or correction' and give the evidence.", None),
             ("3. Answer every question that is not pre-filled in the 'Response' column (Yes · No · Partly · N/A) and explain "
              "in 'Your explanation or correction'. If you answer No or N/A to a high-level question, explain why.", None),
-            ("4. The 'Evidence' tab shows which documents we have received. Please send the ones marked 'Please send'.", None),
+            ("4. The 'Evidence' tab shows which documents we have received. Please send the ones marked 'Please send'. "
+             "'Evidence to provide' on each question names the documents that support the answer; put document "
+             "references in 'Evidence reference'.", None),
             ("5. An officer of your company must complete and sign the 'Declaration' tab.", None),
             ("6. Do not include passwords, keys or personal data of individuals. Return the file and documents to your contact.", None),
         ]
@@ -270,8 +275,8 @@ def questionnaire(plan_path, bank, extra, out, prefill_path=None):
              "can answer many questions for you.", None),
             ("2. Answer every question on the 'High-level' tab. If you answer No or N/A to a high-level question, explain why; "
              "the detailed questions for that area may then not apply.", None),
-            ("3. Answer the questions on each area tab. 'A good answer includes' tells you what we need. Put document "
-             "references in 'Evidence reference'.", None),
+            ("3. Answer the questions on each area tab. 'A good answer includes' tells you what we need and 'Evidence to "
+             "provide' which documents support the answer. Put document references in 'Evidence reference'.", None),
             ("4. An officer of your company must complete and sign the 'Declaration' tab.", None),
             ("5. Do not include passwords, keys or personal data of individuals. Return the file and documents to your contact.", None),
         ]
@@ -312,24 +317,28 @@ def questionnaire(plan_path, bank, extra, out, prefill_path=None):
     resp_list = '"Yes,No,Partly,N/A"'
     if pre:
         header = ["ID", "Question", "Our pre-filled answer", "Source", "Confirm or correct", "Response",
-                  "A good answer includes", "Your explanation or correction", "Evidence reference"]
-        widths = [11, 55, 45, 30, 14, 11, 40, 45, 25]
+                  "A good answer includes", "Evidence to provide", "Your explanation or correction",
+                  "Evidence reference"]
+        widths = [11, 55, 45, 30, 14, 11, 40, 35, 45, 25]
         vendor_cols = ["Your explanation or correction", "Evidence reference"]
         ours = {k: S["assessor"] for k in ("Our pre-filled answer", "Source")}
     else:
-        header = ["ID", "Question", "Response", "A good answer includes", "Your explanation", "Evidence reference"]
-        widths = [11, 60, 11, 45, 50, 25]
+        header = ["ID", "Question", "Response", "A good answer includes", "Evidence to provide", "Your explanation",
+                  "Evidence reference"]
+        widths = [11, 60, 11, 45, 35, 50, 25]
         vendor_cols = ["Response", "Your explanation", "Evidence reference"]
         ours = {}
 
     def row(q):
         if not pre:
-            return [q["id"], q["question"], "", q["good_answer_includes"], "", ""]
+            return [q["id"], q["question"], "", q["good_answer_includes"], q.get("evidence_expected") or "", "", ""]
         p = pre.get(q["id"])
         if p:
             src = "%s%s" % (p.get("source") or "", (" (%s)" % p["date"]) if p.get("date") else "")
-            return [q["id"], q["question"], p.get("answer") or "", src, "", "", q["good_answer_includes"], "", ""]
-        return [q["id"], q["question"], "Not pre-filled — please answer", "", "", "", q["good_answer_includes"], "", ""]
+            return [q["id"], q["question"], p.get("answer") or "", src, "", "", q["good_answer_includes"],
+                    q.get("evidence_expected") or "", "", ""]
+        return [q["id"], q["question"], "Not pre-filled — please answer", "", "", "", q["good_answer_includes"],
+                q.get("evidence_expected") or "", "", ""]
 
     def fill_sheet(w, rows):
         fills = {k: S["vendor"] for k in vendor_cols}

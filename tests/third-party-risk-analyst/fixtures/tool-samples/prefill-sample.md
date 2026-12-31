@@ -213,7 +213,14 @@ third-party-risk-analyst v1.1 | prefill
   {
    "domain": "21 Artificial intelligence",
    "depth": "Full",
-   "reason": "Tier 1 — applies"
+   "reason": "Tier 1 — applies; AI level AI-3: fraud scoring affects decisions about customers",
+   "ai_level": "AI-3",
+   "not_asked": [
+    "AI-05",
+    "AI-05.1",
+    "AI-05.2",
+    "AI-08.1"
+   ]
   },
   {
    "domain": "22 ESG and conduct",
@@ -232,7 +239,7 @@ third-party-risk-analyst v1.1 | prefill
   }
  ],
  "questionnaire": {
-  "preset": "Key questions in every in-scope domain (Full until question bank v1.1)",
+  "preset": "Key questions in every in-scope domain, plus Full questions in domain 21",
   "accepted_existing": []
  },
  "document_requests": [
