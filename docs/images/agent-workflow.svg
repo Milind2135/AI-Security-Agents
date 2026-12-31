@@ -67,12 +67,12 @@
     <rect x="40" y="396" width="200" height="50" rx="7" fill="#f39c5a"/>
     <text x="140" y="417" text-anchor="middle" fill="#1f2d3d" font-weight="700">third-party-risk-analyst</text>
     <text x="140" y="435" text-anchor="middle" fill="#1f2d3d" font-size="11">vendor risk</text>
-    <rect x="40" y="478" width="200" height="50" rx="7" fill="#2b3e52" stroke="#f39c5a" stroke-width="2" stroke-dasharray="6 4"/>
-    <text x="140" y="499" text-anchor="middle" fill="#f39c5a" font-weight="700">ai-security-auditor</text>
-    <text x="140" y="517" text-anchor="middle" fill="#f39c5a" font-size="11">AI system audit · in testing</text>
+    <rect x="40" y="478" width="200" height="50" rx="7" fill="#f39c5a"/>
+    <text x="140" y="499" text-anchor="middle" fill="#1f2d3d" font-weight="700">ai-security-auditor</text>
+    <text x="140" y="517" text-anchor="middle" fill="#1f2d3d" font-size="11">AI system audit</text>
   </g>
   <!-- TPR to auditor -->
-  <text x="140" y="548" text-anchor="middle" fill="#f39c5a" font-size="11">team-manager routes here after merge</text>
+  <text x="140" y="548" text-anchor="middle" fill="#f39c5a" font-size="11">routing added in a later team-manager update</text>
   <line x1="140" y1="446" x2="140" y2="474" stroke="#e8eef5" stroke-width="2" marker-end="url(#ah)"/>
   <text x="150" y="465" fill="#e8eef5" font-size="11">vendor AI record</text>
 
@@ -118,7 +118,7 @@
     <text x="608" y="594">handoff (JSON) or report back</text>
     <line x1="560" y1="612" x2="600" y2="612" stroke="#f1c40f" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ah)"/>
     <text x="608" y="616">suggested follow-up a person starts</text>
-    <rect x="800" y="582" width="16" height="14" fill="none" stroke="#f39c5a" stroke-dasharray="4 3"/>
-    <text x="822" y="594">in testing (not on main yet)</text>
+    
+    
   </g>
 </svg>
