@@ -154,6 +154,10 @@ def load_record(path, stages=None):
 
 
 
+NO_ANSWER_LINE = ("%d. 'Evidence to provide' applies when you answer Yes or Partly. If you answer No or N/A, explain why "
+                  "instead. For a control you don't have, give your plan and target date if there is one.")
+
+
 def ensure_parent(path):
     """Create the output file's folder if it does not exist yet."""
     folder = os.path.dirname(os.path.abspath(path))
@@ -273,8 +277,9 @@ def questionnaire(plan_path, bank, extra, out, prefill_path=None):
             ("4. The 'Evidence' tab shows which documents we have received. Please send the ones marked 'Please send'. "
              "'Evidence to provide' on each question names the documents that support the answer; put document "
              "references in 'Evidence reference'.", None),
-            ("5. An officer of your company must complete and sign the 'Declaration' tab.", None),
-            ("6. Do not include passwords, keys or personal data of individuals. Return the file and documents to your contact.", None),
+            (NO_ANSWER_LINE % 5, None),
+            ("6. An officer of your company must complete and sign the 'Declaration' tab.", None),
+            ("7. Do not include passwords, keys or personal data of individuals. Return the file and documents to your contact.", None),
         ]
     else:
         lines += [
@@ -284,8 +289,9 @@ def questionnaire(plan_path, bank, extra, out, prefill_path=None):
              "the detailed questions for that area may then not apply.", None),
             ("3. Answer the questions on each area tab. 'A good answer includes' tells you what we need and 'Evidence to "
              "provide' which documents support the answer. Put document references in 'Evidence reference'.", None),
-            ("4. An officer of your company must complete and sign the 'Declaration' tab.", None),
-            ("5. Do not include passwords, keys or personal data of individuals. Return the file and documents to your contact.", None),
+            (NO_ANSWER_LINE % 4, None),
+            ("5. An officer of your company must complete and sign the 'Declaration' tab.", None),
+            ("6. Do not include passwords, keys or personal data of individuals. Return the file and documents to your contact.", None),
         ]
     lines += [("", None), ("Response values: Yes · No · Partly · N/A", None)]
     for i, (t, font) in enumerate(lines, start=1):
@@ -324,13 +330,13 @@ def questionnaire(plan_path, bank, extra, out, prefill_path=None):
     resp_list = '"Yes,No,Partly,N/A"'
     if pre:
         header = ["ID", "Question", "Our pre-filled answer", "Source", "Confirm or correct", "Response",
-                  "A good answer includes", "Evidence to provide", "Your explanation or correction",
+                  "A good answer includes", "Evidence to provide (if Yes or Partly)", "Your explanation or correction",
                   "Evidence reference"]
         widths = [11, 55, 45, 30, 14, 11, 40, 35, 45, 25]
         vendor_cols = ["Your explanation or correction", "Evidence reference"]
         ours = {k: S["assessor"] for k in ("Our pre-filled answer", "Source")}
     else:
-        header = ["ID", "Question", "Response", "A good answer includes", "Evidence to provide", "Your explanation",
+        header = ["ID", "Question", "Response", "A good answer includes", "Evidence to provide (if Yes or Partly)", "Your explanation",
                   "Evidence reference"]
         widths = [11, 60, 11, 45, 35, 50, 25]
         vendor_cols = ["Response", "Your explanation", "Evidence reference"]
